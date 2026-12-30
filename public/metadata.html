@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Studio · Metadata</title>
+<script>try{var t=localStorage.getItem("ms-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#08080a; --panel:#111113; --raised:#19191c; --sunk:#0b0b0d;
+    --ink:#ececef; --muted:#a3a7af; --faint:#70747c;
+    --line:#242428; --line2:#36363d;
+    --accent:#ff7a1a; --accent2:#ffa04a; --accent-deep:#e85f00; --accent-text:#ffa04a; --accent-ink:#140a02;
+    --accent-soft:rgba(255,122,26,.14);
+    --err:#ff7a6b; --ok:#8fd19e;
+    --warn-bg:rgba(255,160,40,.09); --warn-ink:#ffc98a; --warn-line:rgba(255,160,40,.36);
+    --btn-top:#202024; --btn-bot:#151518; --btn-bd:#3b3b43;
+    --hd-bg:#0b0b0d; --hd-ink:#f1f1f3; --hd-line:#26262b;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg:#d7d9de; --panel:#eceef1; --raised:#f7f8fa; --sunk:#e1e3e7;
+    --ink:#101113; --muted:#4d5159; --faint:#7b7f88;
+    --line:#c2c5cb; --line2:#abafb7;
+    --accent:#f26a0f; --accent2:#ff8f33; --accent-deep:#d65400; --accent-text:#b44700; --accent-ink:#140a02;
+    --accent-soft:rgba(242,106,15,.13);
+    --err:#c2321f; --ok:#2f7d47;
+    --warn-bg:#fff1dc; --warn-ink:#7a3f00; --warn-line:#efb677;
+    --btn-top:#fbfbfc; --btn-bot:#e4e6ea; --btn-bd:#a9adb5;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+      color-scheme: light;
+      --bg:#d7d9de; --panel:#eceef1; --raised:#f7f8fa; --sunk:#e1e3e7;
+      --ink:#101113; --muted:#4d5159; --faint:#7b7f88;
+      --line:#c2c5cb; --line2:#abafb7;
+      --accent:#f26a0f; --accent2:#ff8f33; --accent-deep:#d65400; --accent-text:#b44700; --accent-ink:#140a02;
+      --accent-soft:rgba(242,106,15,.13);
+      --err:#c2321f; --ok:#2f7d47;
+      --warn-bg:#fff1dc; --warn-ink:#7a3f00; --warn-line:#efb677;
+      --btn-top:#fbfbfc; --btn-bot:#e4e6ea; --btn-bd:#a9adb5;
+    }
+  }
+  * { box-sizing:border-box; scrollbar-width:thin; scrollbar-color:var(--line2) transparent; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  header { position:sticky; top:0; z-index:5; height:42px; display:flex; align-items:center; gap:10px; padding:0 14px; background:var(--hd-bg); color:var(--hd-ink); border-bottom:1px solid var(--hd-line); }
+  header::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:linear-gradient(90deg,var(--accent),rgba(255,122,26,0) 55%); }
+  .logo { width:18px; height:18px; border-radius:5px; background:linear-gradient(135deg,var(--accent2),var(--accent-deep)); box-shadow:0 0 14px -3px rgba(255,122,26,.75); }
+  header b { font-weight:650; letter-spacing:.01em; }
+  header a { color:var(--muted); text-decoration:none; margin-left:auto; font-size:12px; }
+  header a:hover { color:var(--accent-text); }
+  main { max-width:1280px; margin:0 auto; padding:14px; display:grid; gap:12px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  h2 { margin:0 0 10px; font-size:12px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--accent-text); }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+  label { display:grid; gap:4px; font-size:11px; color:var(--muted); }
+  input, select, textarea { font:inherit; color:var(--ink); background:var(--sunk); border:1px solid var(--line2); border-radius:6px; padding:6px 8px; min-width:0; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft); }
+  textarea { resize:vertical; }
+  button { font:inherit; color:var(--ink); cursor:pointer; padding:7px 12px; border-radius:7px; border:1px solid var(--btn-bd); background:linear-gradient(var(--btn-top),var(--btn-bot)); }
+  button:hover:not(:disabled) { border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:default; }
+  button.primary { color:var(--accent-ink); border-color:var(--accent-deep); background:linear-gradient(var(--accent2),var(--accent)); font-weight:650; }
+  .note { padding:8px 10px; border-radius:7px; font-size:12px; border:1px solid var(--warn-line); background:var(--warn-bg); color:var(--warn-ink); }
+  .note.err { border-color:var(--err); color:var(--err); background:transparent; }
+  .muted { color:var(--muted); } .faint { color:var(--faint); }
+  .tablewrap { overflow:auto; border:1px solid var(--line); border-radius:8px; max-height:420px; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { position:sticky; top:0; background:var(--raised); font-size:11px; color:var(--muted); font-weight:600; z-index:1; }
+  tr:last-child td { border-bottom:none; }
+  td input[type=text], td select, td textarea { width:100%; }
+  .thumb { width:84px; height:48px; object-fit:cover; border-radius:5px; background:var(--sunk); border:1px solid var(--line); display:block; }
+  .cnt { font-size:11px; margin-top:2px; color:var(--faint); }
+  .cnt.warn { color:var(--warn-ink); } .cnt.bad { color:var(--err); }
+  .bar { height:6px; background:var(--sunk); border-radius:6px; overflow:hidden; border:1px solid var(--line); }
+  .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent-deep),var(--accent2)); transition:width .3s; }
+  .pill { display:inline-block; font-size:11px; padding:1px 7px; border-radius:20px; border:1px solid var(--line2); color:var(--muted); }
+  .pill.ok { color:var(--ok); border-color:var(--ok); } .pill.bad { color:var(--err); border-color:var(--err); }
+  table[data-market="adobe"] .ss { display:none; } table[data-market="shutterstock"] .ad { display:none; }
+  td.w-title { min-width:260px; } td.w-kw { min-width:320px; } td.w-cat { min-width:150px; }
+  .w-name { word-break:break-all; max-width:220px; }
+  .small { font-size:11px; }
+</style>
+</head>
+<body>
+<header><div class="logo"></div><b>Motion Studio</b><span class="muted">/ Metadata microstock</span><a href="/">← Kembali ke render</a></header>
+<main>
+  <section id="status" hidden></section>
+
+  <section>
+    <h2>1 · Pengaturan</h2>
+    <div class="row">
+      <label>Format CSV
+        <select id="market"><option value="adobe">Adobe Stock</option><option value="shutterstock">Shutterstock</option></select>
+      </label>
+      <label>Model Gemini (gratis)
+        <select id="model"></select>
+      </label>
+      <label>Frame per video
+        <select id="frames"><option>3</option><option selected>4</option><option>6</option></select>
+      </label>
+      <label style="flex:1;min-width:260px">Catatan untuk semua file (opsional)
+        <input type="text" id="gnote" placeholder="mis. seamless loop, 2d animation  (gerakan tidak bisa ditebak dari frame diam)" maxlength="300">
+      </label>
+    </div>
+  </section>
+
+  <section>
+    <h2>2 · Pilih file dari folder out</h2>
+    <div class="row" style="margin-bottom:8px">
+      <button id="all">Pilih semua</button><button id="none">Kosongkan</button><button id="reload">Muat ulang daftar</button>
+      <span class="muted small" id="fcount"></span>
+    </div>
+    <div class="tablewrap"><table id="ftable"><thead><tr><th style="width:28px"></th><th>File</th><th>Ukuran</th><th>Tanggal</th><th>Catatan untuk file ini (opsional)</th></tr></thead><tbody></tbody></table></div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="go">Generate metadata</button>
+      <button id="stop" hidden>Hentikan</button>
+      <div style="flex:1;min-width:200px"><div class="bar" id="barwrap" hidden><i id="bar"></i></div><div class="muted small" id="prog"></div></div>
+    </div>
+  </section>
+
+  <section id="res" hidden>
+    <h2>3 · Hasil (bisa disunting)</h2>
+    <div class="tablewrap" style="max-height:60vh"><table id="rtable" data-market="adobe"><thead><tr>
+      <th>Frame</th><th>File</th><th>Judul</th><th>Keyword</th>
+      <th class="ad">Kategori Adobe</th><th class="ss">Kategori Shutterstock</th><th class="ss">Illustration</th></tr></thead><tbody></tbody></table></div>
+    <div class="row" style="margin-top:10px">
+      <label>Awalan nama file<input type="text" id="prefix" value="clip" maxlength="14" style="width:110px"></label>
+      <label>Nomor awal<input type="text" id="start" value="1" style="width:70px"></label>
+      <button id="dl">Unduh CSV saja</button>
+      <button class="primary" id="exp">Ekspor: CSV + salin file bernama pendek</button>
+    </div>
+    <p class="muted small" style="margin:8px 0 0">Ekspor menyalin file ke <code>out/export/…</code> dengan nama pendek (Adobe maks 30 karakter) dan menulis CSV di folder yang sama. Unggah file dulu ke situs, baru CSV-nya.</p>
+    <div id="exmsg" class="note" hidden style="margin-top:8px"></div>
+  </section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cfg = null, files = [], rows = [], timer = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)} : undefined);
+  const t = await r.text(); let d; try { d = JSON.parse(t); } catch { throw new Error(`Balasan server bukan JSON (HTTP ${r.status})`); }
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+}
+const kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
+
+async function init() {
+  cfg = await api('/api/meta/status');
+  $('#model').innerHTML = cfg.models.map((m) => `<option ${m === cfg.model ? 'selected' : ''}>${esc(m)}</option>`).join('');
+  const msgs = [];
+  if (!cfg.hasKey) msgs.push('<b>GEMINI_API_KEY belum diatur.</b> Buat key gratis di aistudio.google.com/apikey, lalu di cmd: <code>set GEMINI_API_KEY=...</code> sebelum <code>node server\\index.mjs</code>.');
+  if (!cfg.ffmpeg) msgs.push('<b>ffmpeg tidak ditemukan.</b> Pasang ffmpeg dan masukkan ke PATH, atau set <code>FFMPEG_PATH</code>.');
+  if (!cfg.prompt) msgs.push('<b>prompts/MASTER_METADATA_VIDEO.txt tidak ada.</b> Taruh file brief metadata di folder itu.');
+  if (msgs.length) { const s = $('#status'); s.hidden = false; s.innerHTML = msgs.map((m) => `<div class="note err" style="margin-bottom:6px">${m}</div>`).join(''); }
+  await loadFiles();
+}
+
+async function loadFiles() {
+  files = (await api('/api/meta/files')).files;
+  const old = new Map([...document.querySelectorAll('#ftable tbody tr')].map((tr) => [tr.dataset.name, tr.querySelector('input[type=text]').value]));
+  $('#ftable tbody').innerHTML = files.map((f, i) => `<tr data-name="${esc(f.name)}">
+    <td><input type="checkbox" data-i="${i}"></td>
+    <td class="w-name">${esc(f.name)}${f.hints.length ? ` <span class="pill small">${f.hints.length} petunjuk dari nama</span>` : ''}</td>
+    <td class="muted">${kb(f.size)}</td><td class="muted">${new Date(f.mtime).toLocaleString('id-ID')}</td>
+    <td><input type="text" maxlength="300" value="${esc(old.get(f.name) || '')}" placeholder="mis. camera push in"></td></tr>`).join('');
+  $('#fcount').textContent = files.length ? `${files.length} file video` : 'Tidak ada file video di folder out.';
+}
+
+function selected() {
+  return [...document.querySelectorAll('#ftable tbody tr')].filter((tr) => tr.querySelector('input[type=checkbox]').checked)
+    .map((tr) => ({name: tr.dataset.name, note: tr.querySelector('input[type=text]').value.trim()}));
+}
+$('#all').onclick = () => document.querySelectorAll('#ftable input[type=checkbox]').forEach((c) => c.checked = true);
+$('#none').onclick = () => document.querySelectorAll('#ftable input[type=checkbox]').forEach((c) => c.checked = false);
+$('#reload').onclick = () => loadFiles().catch((e) => alert(e.message));
+
+$('#go').onclick = async () => {
+  const sel = selected();
+  if (!sel.length) return alert('Pilih minimal satu file.');
+  try {
+    $('#go').disabled = true; $('#stop').hidden = false; $('#barwrap').hidden = false; $('#bar').style.width = '0';
+    await api('/api/meta/start', {files: sel, model: $('#model').value, frames: $('#frames').value, globalNote: $('#gnote').value.trim()});
+    poll();
+  } catch (e) { $('#go').disabled = false; $('#stop').hidden = true; $('#barwrap').hidden = true; alert(e.message); }
+};
+$('#stop').onclick = () => api('/api/meta/cancel', {}).catch(() => {});
+
+function poll() {
+  clearInterval(timer);
+  timer = setInterval(async () => {
+    try {
+      const j = await api('/api/meta/job');
+      $('#bar').style.width = j.total ? (100 * j.done / j.total) + '%' : '0';
+      $('#prog').textContent = j.status === 'running' ? `${j.done}/${j.total} · memproses ${j.current} (${j.model})` : `${j.done}/${j.total} selesai`;
+      if (j.rows) { rows = j.rows.map((r) => ({...r})); render(); }
+      if (j.status !== 'running') { clearInterval(timer); $('#go').disabled = false; $('#stop').hidden = true; }
+    } catch (e) { clearInterval(timer); $('#go').disabled = false; $('#prog').textContent = e.message; }
+  }, 1200);
+}
+
+const opts = (list, cur, blank) => (blank ? '<option value=""></option>' : '') + list.map((c, i) => `<option value="${esc(c)}" ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
+const adobeOpts = (cur) => cfg.adobeCats.map((c, i) => `<option value="${esc(c)}" ${c === cur ? 'selected' : ''}>${i + 1}. ${esc(c)}</option>`).join('');
+
+// Render tabel hasil tanpa merusak ketikan: hanya baris baru yang dibuat, baris lama dibiarkan
+function render() {
+  $('#res').hidden = !rows.length;
+  const tb = $('#rtable tbody');
+  rows.forEach((r, i) => {
+    let tr = tb.querySelector(`tr[data-file="${CSS.escape(r.file)}"]`);
+    if (tr) return;
+    tr = document.createElement('tr'); tr.dataset.file = r.file; tb.appendChild(tr);
+    if (r.error) {
+      tr.innerHTML = `<td></td><td class="w-name">${esc(r.file)}</td><td colspan="5"><span class="pill bad">gagal</span> ${esc(r.error)}</td>`; return;
+    }
+    const ss = (r.ssCategories || '').split(',').map((s) => s.trim());
+    tr.innerHTML = `<td>${r.thumb ? `<img class="thumb" src="${esc(r.thumb)}" alt="">` : ''}</td>
+      <td class="w-name">${esc(r.file)}${(r.warnings || []).map((w) => `<div class="cnt warn">${esc(w)}</div>`).join('')}</td>
+      <td class="w-title"><input type="text" data-f="title" value="${esc(r.title)}"><div class="cnt" data-c="title"></div></td>
+      <td class="w-kw"><textarea rows="4" data-f="keywords">${esc(r.keywords)}</textarea><div class="cnt" data-c="kw"></div></td>
+      <td class="ad w-cat"><select data-f="adobeCategory">${adobeOpts(r.adobeCategory)}</select></td>
+      <td class="ss w-cat"><select data-f="ss1">${opts(cfg.ssCats, ss[0], false)}</select><select data-f="ss2" style="margin-top:4px">${opts(cfg.ssCats, ss[1], true)}</select></td>
+      <td class="ss"><select data-f="illustration">${opts(['yes', 'no'], r.illustration, false)}</select></td>`;
+    const upd = () => {
+      const row = rows.find((x) => x.file === r.file); if (!row) return;
+      row.title = tr.querySelector('[data-f=title]').value; row.keywords = tr.querySelector('[data-f=keywords]').value;
+      row.adobeCategory = tr.querySelector('[data-f=adobeCategory]').value;
+      row.ssCategories = [tr.querySelector('[data-f=ss1]').value, tr.querySelector('[data-f=ss2]').value].filter(Boolean).join(', ');
+      row.illustration = tr.querySelector('[data-f=illustration]').value;
+      counters(tr, row);
+    };
+    tr.querySelectorAll('[data-f]').forEach((el) => el.addEventListener('input', upd));
+    counters(tr, r);
+  });
+  // setelah poll berikutnya, rows diganti salinan baru: pertahankan hasil sunting dengan membaca dari DOM
+  rows.forEach((r) => {
+    const tr = tb.querySelector(`tr[data-file="${CSS.escape(r.file)}"]`); if (!tr || r.error) return;
+    r.title = tr.querySelector('[data-f=title]').value; r.keywords = tr.querySelector('[data-f=keywords]').value;
+    r.adobeCategory = tr.querySelector('[data-f=adobeCategory]').value;
+    r.ssCategories = [tr.querySelector('[data-f=ss1]').value, tr.querySelector('[data-f=ss2]').value].filter(Boolean).join(', ');
+    r.illustration = tr.querySelector('[data-f=illustration]').value;
+  });
+}
+function counters(tr, r) {
+  const n = r.title.length; const t = tr.querySelector('[data-c=title]');
+  t.textContent = `${n} karakter (ideal ≤70, maks 200)`; t.className = 'cnt' + (n > 200 ? ' bad' : n > 70 ? ' warn' : '');
+  const k = r.keywords.split(',').map((x) => x.trim()).filter(Boolean).length; const c = tr.querySelector('[data-c=kw]');
+  const hard = $('#market').value === 'adobe' ? 49 : 50;
+  c.textContent = `${k} keyword (brief: 25-35, maks ${hard})`; c.className = 'cnt' + (k > hard || k < 7 ? ' bad' : (k < 25 || k > 35) ? ' warn' : '');
+}
+$('#market').onchange = () => { $('#rtable').dataset.market = $('#market').value; document.querySelectorAll('#rtable tbody tr[data-file]').forEach((tr) => { const r = rows.find((x) => x.file === tr.dataset.file); if (r && !r.error) counters(tr, r); }); };
+
+async function doExport(copy) {
+  const m = $('#exmsg'); m.hidden = true; m.className = 'note';
+  try {
+    const d = await api('/api/meta/export', {market: $('#market').value, rows: rows.filter((r) => !r.error), prefix: $('#prefix').value, start: $('#start').value, copy});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([d.csv], {type: 'text/csv;charset=utf-8'})); a.download = d.csvName; a.click();
+    m.hidden = false; m.className = 'note'; m.style.borderColor = 'var(--ok)'; m.style.color = 'var(--ok)'; m.style.background = 'transparent';
+    m.textContent = d.folder ? `Selesai. ${d.names.length} file disalin ke: ${d.folder} (CSV juga di folder itu).` : `CSV diunduh (${d.names.length} baris). Nama file di CSV: ${d.names[0]} … ${d.names[d.names.length - 1]}. Salin file dengan tombol Ekspor agar namanya cocok.`;
+  } catch (e) { m.hidden = false; m.className = 'note err'; m.textContent = e.message; }
+}
+$('#dl').onclick = () => doExport(false);
+$('#exp').onclick = () => doExport(true);
+init().catch((e) => { const s = $('#status'); s.hidden = false; s.innerHTML = `<div class="note err">${esc(e.message)}. Pastikan server memuat modul metadata (lihat langkah pasang).</div>`; });
+</script>
+</body>
+</html>

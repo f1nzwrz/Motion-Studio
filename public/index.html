@@ -1,0 +1,1842 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Studio</title>
+<script>try{var t=localStorage.getItem("ms-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#08080a; --panel:#111113; --raised:#19191c; --sunk:#0b0b0d;
+    --ink:#ececef; --muted:#a3a7af; --faint:#70747c;
+    --line:#242428; --line2:#36363d;
+    --accent:#ff7a1a; --accent2:#ffa04a; --accent-deep:#e85f00; --accent-text:#ffa04a; --accent-ink:#140a02;
+    --accent-soft:rgba(255,122,26,.14);
+    --code-bg:#0a0a0c; --code-ink:#dcdde1;
+    --err:#ff7a6b; --ok:#c4c7cd;
+    --warn-bg:rgba(255,160,40,.09); --warn-ink:#ffc98a; --warn-line:rgba(255,160,40,.36);
+    --ck1:#2b2b30; --ck2:#1c1c20;
+    --btn-top:#202024; --btn-bot:#151518; --btn-bd:#3b3b43;
+    --card-shadow:0 1px 0 rgba(255,255,255,.035) inset, 0 12px 30px -20px #000;
+    --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a3a7af' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --hd-bg:#0b0b0d; --hd-ink:#f1f1f3; --hd-line:#26262b;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg:#d7d9de; --panel:#eceef1; --raised:#f7f8fa; --sunk:#e1e3e7;
+    --ink:#101113; --muted:#4d5159; --faint:#7b7f88;
+    --line:#c2c5cb; --line2:#abafb7;
+    --accent:#f26a0f; --accent2:#ff8f33; --accent-deep:#d65400; --accent-text:#b44700; --accent-ink:#140a02;
+    --accent-soft:rgba(242,106,15,.13);
+    --code-bg:#f8f9fb; --code-ink:#1a1b1e;
+    --err:#c2321f; --ok:#4d5159;
+    --warn-bg:#fff1dc; --warn-ink:#7a3f00; --warn-line:#efb677;
+    --ck1:#ffffff; --ck2:#cdd0d6;
+    --btn-top:#fbfbfc; --btn-bot:#e4e6ea; --btn-bd:#a9adb5;
+    --card-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 8px 22px -16px rgba(16,17,19,.45);
+    --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234d5159' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+      color-scheme: light;
+      --bg:#d7d9de; --panel:#eceef1; --raised:#f7f8fa; --sunk:#e1e3e7;
+      --ink:#101113; --muted:#4d5159; --faint:#7b7f88;
+      --line:#c2c5cb; --line2:#abafb7;
+      --accent:#f26a0f; --accent2:#ff8f33; --accent-deep:#d65400; --accent-text:#b44700; --accent-ink:#140a02;
+      --accent-soft:rgba(242,106,15,.13);
+      --code-bg:#f8f9fb; --code-ink:#1a1b1e;
+      --err:#c2321f; --ok:#4d5159;
+      --warn-bg:#fff1dc; --warn-ink:#7a3f00; --warn-line:#efb677;
+      --ck1:#ffffff; --ck2:#cdd0d6;
+      --btn-top:#fbfbfc; --btn-bot:#e4e6ea; --btn-bd:#a9adb5;
+      --card-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 8px 22px -16px rgba(16,17,19,.45);
+      --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234d5159' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing:border-box; scrollbar-width:thin; scrollbar-color:var(--line2) transparent; }
+  ::-webkit-scrollbar { width:9px; height:9px; }
+  ::-webkit-scrollbar-thumb { background:var(--line2); border-radius:9px; border:2px solid transparent; background-clip:content-box; }
+  ::selection { background:var(--accent-soft); }
+  [hidden] { display:none !important; }
+  html, body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+         display:flex; flex-direction:column; overflow:hidden; }
+
+  /* kerangka */
+  header { position:relative; flex:none; height:42px; display:flex; align-items:center; gap:10px; padding:0 14px; background:var(--hd-bg); color:var(--hd-ink); border-bottom:1px solid var(--hd-line); }
+  header::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:linear-gradient(90deg,var(--accent),rgba(255,122,26,0) 55%); }
+  .logo { position:relative; width:18px; height:18px; border-radius:5px; background:linear-gradient(135deg,var(--accent2),var(--accent-deep)); box-shadow:0 0 14px -3px rgba(255,122,26,.75); }
+  .logo::after { content:""; position:absolute; left:7px; top:4.5px; border-left:7px solid #140a02; border-top:4.5px solid transparent; border-bottom:4.5px solid transparent; }
+  h1 { margin:0; font-size:13.5px; font-weight:700; letter-spacing:.04em; }
+  h1 span { color:var(--accent); }
+  #theme { margin-left:auto; height:24px; padding:0 10px; font-size:11.5px; color:#c4c7cd; background:transparent; border:1px solid #34343b; box-shadow:none; border-radius:99px; }
+  #theme::before { content:""; display:inline-block; width:9px; height:9px; margin-right:7px; vertical-align:-1px; border-radius:50%; border:1px solid currentColor; background:linear-gradient(90deg,currentColor 50%,transparent 50%); }
+  main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:10px; padding:10px; }
+  .col { display:flex; flex-direction:column; gap:10px; min-height:0; min-width:0; }
+  .card { background:linear-gradient(180deg,var(--raised),var(--panel) 140px); border:1px solid var(--line); border-radius:10px; box-shadow:var(--card-shadow); display:flex; flex-direction:column; min-height:0; min-width:0; }
+  .card.grow { flex:1; }
+  .card.go { border-color:color-mix(in srgb,var(--accent) 38%,var(--line)); }
+  .card-h { flex:none; display:flex; align-items:center; gap:4px; height:36px; padding:0 6px 0 12px; border-bottom:1px solid var(--line); }
+  .card-h .ttl { font-weight:700; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+  .card-h .ttl::before { content:""; display:inline-block; width:3px; height:11px; margin-right:9px; border-radius:2px; background:var(--accent); vertical-align:-1px; }
+  .card-b { padding:11px; display:flex; flex-direction:column; gap:9px; min-height:0; }
+  .grow > .card-b { flex:1; }
+  footer { flex:none; min-height:26px; max-height:30vh; overflow:auto; display:flex; align-items:center; padding:3px 14px; background:var(--panel); border-top:1px solid var(--line); }
+  #status { color:var(--muted); font-size:12px; white-space:pre-wrap; }
+  #status::before { content:""; display:inline-block; width:6px; height:6px; margin-right:8px; border-radius:50%; background:var(--accent); vertical-align:1px; }
+  #status:empty::before { display:none; }
+  #status.err { color:var(--err); }
+  #status.err::before { background:var(--err); }
+
+  /* tab */
+  .tabs { display:flex; gap:2px; height:100%; }
+  .tab { height:100%; padding:0 13px; border:0; border-bottom:2px solid transparent; border-radius:0; background:none; box-shadow:none; color:var(--muted); font-size:12.5px; font-weight:600; letter-spacing:.02em; }
+  .tab:hover:not(:disabled) { color:var(--ink); }
+  .tab[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--accent); box-shadow:0 9px 14px -11px var(--accent); }
+  .tab:disabled { opacity:.35; cursor:default; }
+  .spacer { flex:1; }
+  .pane { display:flex; flex-direction:column; flex:1; min-height:0; }
+
+  /* kontrol */
+  label { display:flex; flex-direction:column; gap:4px; min-width:0; color:var(--muted); font-size:11px; font-weight:600; letter-spacing:.03em; }
+  label .lt { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  select, input { height:29px; padding:0 9px; min-width:0; width:100%; font:inherit; font-size:12.5px; font-weight:450; color:var(--ink); background:var(--sunk); border:1px solid var(--line2); border-radius:7px; transition:border-color .15s, box-shadow .15s; }
+  select { appearance:none; -webkit-appearance:none; padding-right:26px; cursor:pointer; background-image:var(--chev); background-repeat:no-repeat; background-position:right 10px center; }
+  option { background:var(--panel); color:var(--ink); }
+  input[type="number"] { font-variant-numeric:tabular-nums; }
+  select:hover:not(:disabled), input:hover:not(:disabled) { border-color:var(--faint); }
+  select:focus, input:focus, textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  select:disabled, input:disabled { opacity:.45; cursor:not-allowed; }
+  textarea { font:inherit; color:var(--ink); background:var(--sunk); border:1px solid var(--line2); border-radius:7px; padding:9px 11px; width:100%; resize:none; caret-color:var(--accent); }
+
+  button { position:relative; height:29px; padding:0 14px; font:inherit; font-weight:600; color:var(--ink); background:linear-gradient(180deg,var(--btn-top),var(--btn-bot)); border:1px solid var(--btn-bd); border-radius:7px; cursor:pointer; white-space:nowrap; box-shadow:inset 0 1px 0 rgba(255,255,255,.06); transition:border-color .15s, color .15s, transform .15s, box-shadow .15s, filter .15s; }
+  button:not(.primary):not(.tab):hover:not(:disabled) { border-color:var(--accent); color:var(--accent-text); box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 3px var(--accent-soft); }
+  button:not(.primary):not(.tab):active:not(:disabled) { transform:translateY(1px); }
+  button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  button:disabled { opacity:.6; cursor:progress; }
+  button.primary { overflow:hidden; color:var(--accent-ink); font-weight:700; letter-spacing:.015em; border-color:var(--accent-deep); background:linear-gradient(180deg,var(--accent2),var(--accent) 55%,var(--accent-deep)); text-shadow:0 1px 0 rgba(255,255,255,.22); box-shadow:inset 0 1px 0 rgba(255,255,255,.42), 0 8px 18px -10px rgba(255,122,26,.9); }
+  button.primary::after { content:""; position:absolute; inset:0; background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.5) 50%,transparent 64%); transform:translateX(-125%); transition:transform .65s ease; pointer-events:none; }
+  button.primary:hover:not(:disabled) { transform:translateY(-1px); box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 12px 24px -10px rgba(255,122,26,1); }
+  button.primary:hover:not(:disabled)::after { transform:translateX(125%); }
+  button.primary:active:not(:disabled) { transform:translateY(0); filter:brightness(.95); }
+  button.primary:disabled { opacity:1; filter:saturate(.85) brightness(.88); }
+  button.primary.big { height:38px; font-size:13.5px; border-radius:9px; }
+  #render::before { content:""; display:inline-block; margin-right:9px; border-left:9px solid currentColor; border-top:5.5px solid transparent; border-bottom:5.5px solid transparent; vertical-align:-1px; }
+  #render:disabled::before { width:12px; height:12px; border:2px solid rgba(20,10,2,.3); border-top-color:#140a02; border-radius:50%; vertical-align:-2px; animation:spin .8s linear infinite; }
+  button.sm { height:22px; padding:0 10px; font-size:11.5px; border-radius:99px; background:transparent; box-shadow:none; }
+  button.sm.danger:hover:not(:disabled) { border-color:var(--err); color:var(--err); box-shadow:0 0 0 3px color-mix(in srgb,var(--err) 16%,transparent); }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes flow { to { background-position:-200% 0; } }
+
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .row { display:flex; align-items:center; gap:7px; }
+  .muted { color:var(--muted); font-size:11.5px; }
+  .note { margin:0; font-size:11.5px; color:var(--muted); }
+  .badge { font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:0 7px; border-radius:99px; line-height:16px; background:var(--sunk); color:var(--muted); border:1px solid var(--line2); }
+  .badge.ok { color:var(--ink); }
+  .badge.ok::before { content:"\2713"; margin-right:4px; color:var(--accent); }
+  .badge.bad { color:var(--warn-ink); background:var(--warn-bg); border-color:var(--warn-line); }
+  .badge.bad::before { content:"!"; margin-right:4px; }
+  .warn { background:var(--warn-bg); color:var(--warn-ink); border:1px solid var(--warn-line); border-left:3px solid var(--accent); border-radius:7px; padding:6px 10px; font-size:12px; white-space:pre-wrap; max-height:96px; overflow:auto; }
+  code { font:11.5px ui-monospace,Menlo,Consolas,monospace; color:var(--accent-text); }
+
+  /* editor */
+  #code { flex:1; min-height:0; border:0; border-radius:0 0 0 0; background:var(--code-bg); color:var(--code-ink); font:12px/1.6 ui-monospace,Menlo,Consolas,monospace; padding:11px 13px; tab-size:2; }
+  #code:focus { box-shadow:none; }
+  #code:focus-visible { outline:none; }
+  .pane-f { flex:none; display:flex; align-items:center; gap:7px; padding:8px 11px; border-top:1px solid var(--line); }
+  .pane > .warn { margin:8px 11px 0; flex:none; }
+  #prompt { flex:1; min-height:120px; }
+  .pad { padding:11px; display:flex; flex-direction:column; gap:9px; flex:1; min-height:0; }
+
+  /* font */
+  .ftool { flex:none; display:flex; align-items:center; gap:7px; padding:9px 11px; border-bottom:1px solid var(--line); }
+  .ftool input { width:190px; }
+  #fontList { flex:1; min-height:0; overflow:auto; }
+  .frow { display:grid; grid-template-columns:170px minmax(0,1fr) auto; align-items:center; gap:12px; padding:6px 11px 6px 9px; border-bottom:1px solid var(--line); border-left:2px solid transparent; }
+  .frow:hover { background:var(--accent-soft); border-left-color:var(--accent); }
+  .fname { font-weight:650; font-size:12.5px; line-height:1.2; }
+  .fk { display:block; color:var(--faint); font-size:11px; font-weight:400; }
+  .fsample { font-size:21px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fact { display:flex; gap:5px; }
+  .fnote { flex:none; padding:8px 11px; border-top:1px solid var(--line); font-size:11.5px; color:var(--muted); }
+  .msg { margin:0 0 4px; font-size:11.5px; color:var(--muted); white-space:pre-wrap; }
+  .msg.err { color:var(--err); }
+  .empty { padding:14px 11px; color:var(--muted); font-size:12px; }
+
+  /* preview */
+  .stage { flex:1; min-height:150px; display:flex; align-items:center; justify-content:center; border-radius:8px; overflow:hidden; background-color:var(--sunk); border:1px solid var(--line2); }
+  .stage.empty { color:var(--faint); font-size:12px; text-align:center; padding:12px; }
+  .stage img, .stage video { display:block; width:100%; height:100%; object-fit:contain; }
+  .checker { background-color:var(--ck2); background-image:linear-gradient(45deg,var(--ck1) 25%,transparent 25%,transparent 75%,var(--ck1) 75%),linear-gradient(45deg,var(--ck1) 25%,transparent 25%,transparent 75%,var(--ck1) 75%); background-size:16px 16px; background-position:0 0,8px 8px; }
+  .bar { flex:none; height:5px; background:var(--sunk); border:1px solid var(--line); border-radius:3px; overflow:hidden; }
+  .bar > i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent-deep),var(--accent2)); transition:width .3s; }
+  .bar.run > i { background:linear-gradient(90deg,var(--accent-deep),var(--accent2),#ffd2a1,var(--accent2),var(--accent-deep)); background-size:200% 100%; animation:flow 1.4s linear infinite; }
+  a { color:var(--accent-text); }
+  #dl { font-weight:650; font-size:12px; }
+
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+  @media (max-width:960px) {
+    body { overflow:auto; height:auto; min-height:100%; }
+    main { display:flex; flex-direction:column; }
+    .col { min-height:auto; }
+    #code { min-height:340px; }
+    .stage { min-height:240px; }
+    .frow { grid-template-columns:1fr auto; }
+    .fsample { grid-column:1 / -1; order:3; }
+    #fontList { max-height:360px; }
+  }
+
+  /* metadata microstock */
+  main.wide { grid-template-columns:minmax(0,1fr); }
+  main.wide > .col:nth-child(2) { display:none; }
+  #pMeta .ms { flex:1; min-height:0; overflow:auto; padding:11px; display:flex; flex-direction:column; gap:13px; }
+  #pMeta h3 { margin:0 0 7px; font-size:10.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+  #pMeta .mrow { display:flex; flex-wrap:wrap; gap:9px; align-items:flex-end; }
+  #pMeta .mrow.mid { align-items:center; }
+  #pMeta .mrow label { min-width:130px; }
+  #pMeta .mtab { overflow:auto; border:1px solid var(--line); border-radius:8px; background:var(--sunk); }
+  #pMeta table { border-collapse:collapse; width:100%; font-size:12px; }
+  #pMeta th, #pMeta td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  #pMeta tr:last-child td { border-bottom:0; }
+  #pMeta th { position:sticky; top:0; z-index:1; background:var(--raised); color:var(--muted); font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  #pMeta input[type=checkbox] { width:15px; height:15px; padding:0; accent-color:var(--accent); cursor:pointer; }
+  #pMeta td textarea { height:96px; resize:vertical; font-size:12px; padding:6px 8px; }
+  #pMeta td select { margin-bottom:4px; }
+  #pMeta td select:last-child { margin-bottom:0; }
+  #pMeta .thumb { display:block; width:84px; height:48px; object-fit:cover; border-radius:5px; border:1px solid var(--line2); background:var(--sunk); }
+  #pMeta .cnt { margin-top:3px; font-size:11px; color:var(--faint); }
+  #pMeta .cnt.w { color:var(--warn-ink); }
+  #pMeta .cnt.b { color:var(--err); }
+  #pMeta .nfn { margin-top:3px; font-size:11px; color:var(--accent-text); word-break:break-all; }
+  #pMeta .fn { word-break:break-all; max-width:230px; }
+  #pMeta .w-title { min-width:240px; } #pMeta .w-kw { min-width:300px; } #pMeta .w-cat { min-width:170px; }
+  #pMeta .pill { display:inline-block; margin-left:4px; padding:0 7px; font-size:10px; line-height:16px; border-radius:99px; border:1px solid var(--line2); color:var(--muted); }
+  #pMeta .pill.bad { color:var(--err); border-color:var(--err); }
+  #pMeta .mnote { margin:0; padding:7px 10px; font-size:12px; border-radius:7px; border:1px solid var(--err); color:var(--err); white-space:pre-wrap; }
+  #pMeta .mnote.ok { border-color:var(--line2); color:var(--ink); border-left:3px solid var(--accent); }
+  #pMeta .mnote code { color:inherit; font-weight:700; }
+  #pMeta table[data-market="adobe"] .ss, #pMeta table[data-market="shutterstock"] .ad { display:none; }
+
+  /* ruang kerja Edit: layar besar di tengah, panel properti di kanan */
+  body.editing main { display:none; }
+  #ed { flex:1; min-height:0; display:flex; flex-direction:column; background:var(--bg); }
+  #ed .top { flex:none; height:44px; display:flex; align-items:center; gap:10px; padding:0 12px; background:var(--panel); border-bottom:1px solid var(--line); }
+  #ed .top .sep { width:1px; height:20px; background:var(--line2); }
+  #ed .top .ttl { font-weight:700; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+  #ed .top .grow { flex:1; min-width:0; }
+  #ed .top label { flex-direction:row; align-items:center; gap:6px; font-size:11.5px; font-weight:500; letter-spacing:0; white-space:nowrap; }
+  #ed .top select, #ed .top input { height:28px; font-size:12px; }
+  #ed .top select { width:82px; padding:0 24px 0 9px; background-position:right 8px center; }
+  #ed .top #edDur { width:64px; padding:0 8px; }
+  #ed .top button { height:28px; padding:0 12px; font-size:12px; }
+  #ed .top .msg { font-size:11.5px; color:var(--muted); max-width:30vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #ed .top .msg.err { color:var(--err); }
+  #ed .top .pg { width:90px; height:4px; border-radius:3px; background:var(--line); overflow:hidden; }
+  #ed .top .pg i { display:block; height:100%; width:0; background:var(--accent); }
+  #ed .top a { font-size:12px; color:var(--accent-text); font-weight:600; }
+  #ed .body { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 330px; }
+  #ed .cv { position:relative; min-width:0; min-height:0; display:flex; flex-direction:column; background:var(--sunk);
+            background-image:radial-gradient(circle, var(--line) 1px, transparent 1.2px); background-size:18px 18px; }
+  #ed .stage2 { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:22px; }
+  #ed .art { position:relative; box-shadow:0 0 0 1px var(--line2), 0 18px 50px -12px rgba(0,0,0,.65); background-color:var(--ck2);
+             background-image:linear-gradient(45deg,var(--ck1) 25%,transparent 25%,transparent 75%,var(--ck1) 75%),linear-gradient(45deg,var(--ck1) 25%,transparent 25%,transparent 75%,var(--ck1) 75%); background-size:20px 20px; background-position:0 0,10px 10px; }
+  #ed .art iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent; display:block; }
+  #ed .sb { flex:none; display:flex; gap:12px; align-items:center; height:26px; padding:0 14px; font-size:11.5px; color:var(--faint); background:var(--panel); border-top:1px solid var(--line); }
+  #ed .sb .lmsg { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #ed .sb .lmsg.bad { color:var(--err); }
+  #ed aside { min-height:0; display:flex; flex-direction:column; background:var(--panel); border-left:1px solid var(--line); }
+  #ed aside .ah { flex:none; display:flex; align-items:center; gap:8px; height:38px; padding:0 10px 0 14px; border-bottom:1px solid var(--line); }
+  #ed aside .ah .ttl { font-weight:700; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+  #ed aside .ah .cnt { margin-left:auto; font-size:11px; color:var(--accent-text); }
+  #ed aside .tools { flex:none; display:flex; gap:6px; padding:8px 10px; border-bottom:1px solid var(--line); }
+  #ed aside .tools input { flex:1; min-width:0; height:28px; font-size:12px; }
+  #ed aside .tools button { height:28px; padding:0 9px; font-size:11.5px; }
+  #ed aside .scroll { flex:1; min-height:0; overflow:auto; }
+  #ed #eStatus { padding:8px 10px 0; }
+  #ed .enote { margin:0; padding:7px 10px; font-size:11.5px; border-radius:7px; border:1px solid var(--line2); color:var(--ink); border-left:3px solid var(--accent); white-space:pre-wrap; }
+  #ed .enote.bad { border-color:var(--err); color:var(--err); }
+  #ed .enote code { display:block; margin-top:4px; padding:4px 6px; border-radius:5px; background:var(--sunk); color:var(--ink); font-weight:700; user-select:all; word-break:break-all; }
+  #ed details.eg { border-bottom:1px solid var(--line); }
+  #ed details.eg > summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:7px; height:30px; padding:0 12px; font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); user-select:none; }
+  #ed details.eg > summary::-webkit-details-marker { display:none; }
+  #ed details.eg > summary::before { content:""; width:0; height:0; border-left:4px solid currentColor; border-top:3.5px solid transparent; border-bottom:3.5px solid transparent; transition:transform .12s; }
+  #ed details.eg[open] > summary::before { transform:rotate(90deg); }
+  #ed details.eg > summary:hover { color:var(--ink); }
+  #ed .eg-b { padding:2px 12px 9px; }
+  #ed .er { display:grid; grid-template-columns:96px minmax(0,1fr) 20px; gap:8px; align-items:center; min-height:30px; }
+  #ed .er .en { font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #ed .er.chg .en { color:var(--accent-text); font-weight:600; }
+  #ed .ec { display:flex; gap:6px; align-items:center; min-width:0; }
+  #ed .ec input[type=range] { flex:1; min-width:40px; accent-color:var(--accent); padding:0; height:16px; }
+  #ed .ec input[type=number] { flex:0 0 62px; }
+  #ed .ec input[type=text] { flex:1; min-width:0; }
+  #ed .ec input[type=color] { flex:0 0 28px; padding:1px; cursor:pointer; }
+  #ed .ec input[type=checkbox] { width:15px; height:15px; padding:0; accent-color:var(--accent); cursor:pointer; }
+  #ed .ec input:not([type=range]):not([type=checkbox]):not([type=color]) { height:26px; padding:0 7px; font-size:12px; }
+  #ed .ec input[type=color] { height:26px; }
+  #ed .rs { width:20px; height:20px; padding:0; line-height:1; font-size:12px; visibility:hidden; border-radius:5px; }
+  #ed .er.chg .rs { visibility:visible; }
+
+  /* pemeriksa kode */
+  #chkBox { flex:none; max-height:42%; overflow:auto; margin:8px 11px 0; padding:8px 10px; border:1px solid var(--line2); border-left:3px solid var(--accent); border-radius:7px; background:var(--raised); font-size:12px; }
+  #chkBox.ok { border-left-color:var(--ok); }
+  #chkBox .chk-h { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  #chkBox .chk-h b { font-size:12px; }
+  #chkBox .chk-h button { height:24px; padding:0 9px; font-size:11.5px; }
+  #chkBox .chk-ap { margin:7px 0 0; padding:6px 8px; border-radius:6px; background:var(--accent-soft); color:var(--ink); white-space:pre-wrap; }
+  #chkBox .ck-i { display:grid; grid-template-columns:62px minmax(0,1fr); gap:2px 8px; padding:6px 4px; border-top:1px solid var(--line); cursor:pointer; }
+  #chkBox .ck-i:first-of-type { margin-top:7px; }
+  #chkBox .ck-i:hover { background:var(--accent-soft); }
+  #chkBox .ck-l { font-weight:700; color:var(--accent-text); }
+  #chkBox .ck-i.fx .ck-l::after { content:" ✓"; color:var(--muted); font-weight:400; }
+  #chkBox .ck-i code { grid-column:2; color:var(--muted); font:11px/1.4 ui-monospace,Menlo,Consolas,monospace; white-space:pre; overflow:hidden; text-overflow:ellipsis; }
+  #chkBox details { margin-top:8px; border-top:1px solid var(--line); padding-top:6px; }
+  #chkBox summary { cursor:pointer; color:var(--muted); font-size:11.5px; }
+  #chkBox details textarea { width:100%; margin:6px 0; min-height:80px; font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace; padding:6px 8px; resize:vertical; color:var(--ink); background:var(--sunk); border:1px solid var(--line2); border-radius:7px; }
+  #chkBadge { cursor:pointer; font-size:11.5px; }
+  #chkBadge.bad { color:var(--err); font-weight:600; }
+  /* ===== gaya animasi (tab Kode) ===== */
+  #pCode { position:relative; }
+  #styleBtn { display:inline-flex; align-items:center; gap:8px; }
+  #styleBtn b { font-weight:650; color:var(--accent-text); max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #styleBtn .sg-dot { width:8px; height:8px; border-radius:50%; background:conic-gradient(var(--accent),#7c4dff,#2ec4b6,var(--accent)); flex:none; }
+  #styleBox { position:absolute; inset:0; z-index:6; display:grid; grid-template-columns:minmax(0,1fr) 340px; background:var(--panel); container-type:inline-size; animation:sgIn .22s ease both; }
+  #styleBox[hidden] { display:none; }
+  @keyframes sgIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .sg-main { min-width:0; overflow:auto; padding:22px 24px 26px; }
+  .sg-head h2 { margin:0 0 4px; font-size:17px; letter-spacing:.01em; }
+  .sg-head p { margin:0 0 18px; color:var(--muted); font-size:12.5px; line-height:1.5; max-width:62ch; }
+  .sg-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(172px,1fr)); gap:14px; }
+  .sg-card { position:relative; display:flex; flex-direction:column; gap:9px; padding:8px 8px 11px; border:1px solid var(--line2); border-radius:13px; background:var(--raised); box-shadow:var(--card-shadow); cursor:pointer; outline:none; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+  .sg-card:hover { transform:translateY(-2px); border-color:var(--faint); }
+  .sg-card:focus-visible { box-shadow:0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent); }
+  .sg-card[aria-checked="true"] { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft), var(--card-shadow); }
+  .sg-th { aspect-ratio:16/9; border-radius:9px; overflow:hidden; background:#0a0a0c; }
+  .sg-th svg, .sg-prev svg { display:block; width:100%; height:100%; }
+  .sg-cn { padding:0 4px; display:flex; flex-direction:column; gap:2px; }
+  .sg-cn b { font-size:13px; font-weight:650; }
+  .sg-cn span { font-size:11.5px; color:var(--muted); line-height:1.35; }
+  .sg-tick { position:absolute; top:14px; right:14px; width:20px; height:20px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-size:12px; font-weight:800; display:none; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.35); }
+  .sg-card[aria-checked="true"] .sg-tick { display:flex; }
+  .sg-side { min-width:0; overflow:hidden; display:flex; flex-direction:column; border-left:1px solid var(--line); background:linear-gradient(180deg,var(--raised),var(--panel)); }
+  .sg-body { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:15px; padding:22px 22px 14px; }
+  .sg-bar { flex:none; display:flex; flex-direction:column; gap:8px; padding:12px 22px 14px; border-top:1px solid var(--line); background:var(--raised); }
+  .sg-prev { flex:none; aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:#0a0a0c; box-shadow:0 14px 30px -18px #000, 0 0 0 1px var(--line2); }
+  .sg-title { display:flex; align-items:center; gap:10px; }
+  .sg-title h3 { margin:0; font-size:16px; }
+  .sg-tag { margin:-6px 0 0; color:var(--muted); font-size:12.5px; line-height:1.5; }
+  .sg-sec { display:flex; flex-direction:column; gap:7px; }
+  .sg-sec > span { font-size:10.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--faint); }
+  .sg-chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .sg-chips i { font-style:normal; font-size:11.5px; padding:3px 10px; border-radius:99px; background:var(--sunk); border:1px solid var(--line2); color:var(--ink); }
+  .sg-sec ul { margin:0; padding:0 0 0 16px; display:flex; flex-direction:column; gap:4px; color:var(--muted); font-size:12px; line-height:1.45; }
+  .sg-sec code { display:block; padding:8px 10px; border-radius:8px; background:var(--sunk); border:1px solid var(--line2); white-space:pre-wrap; word-break:break-word; }
+  .sg-sw { flex-direction:row; align-items:flex-start; gap:11px; padding:11px 12px; border:1px solid var(--line2); border-radius:10px; background:var(--sunk); cursor:pointer; transition:border-color .18s; }
+  .sg-sw:hover { border-color:var(--faint); }
+  .sg-sw input { width:auto; height:auto; margin:2px 0 0; flex:none; accent-color:var(--accent); }
+  .sg-sw span { display:flex; flex-direction:column; gap:3px; }
+  .sg-sw b { font-size:12.5px; font-weight:650; }
+  .sg-sw i { font-style:normal; font-size:11.5px; line-height:1.45; color:var(--muted); }
+  .sg-act { display:flex; flex-direction:column; gap:7px; }
+  .sg-act button { width:100%; height:30px; justify-content:center; }
+  .sg-act { gap:6px; }
+  .sg-foot { display:flex; align-items:center; gap:10px; }
+  .sg-foot .muted { font-size:11px; }
+  .sg-x { position:absolute; top:12px; right:calc(340px + 14px); width:28px; padding:0; border-radius:50%; background:transparent; box-shadow:none; z-index:2; }
+  @container (max-width:760px) {
+    #styleBox { grid-template-columns:1fr; overflow:auto; }
+    .sg-main, .sg-side, .sg-body { overflow:visible; }
+    .sg-side { border-left:0; border-top:1px solid var(--line); }
+    .sg-x { right:14px; }
+  }
+  /* pratinjau SVG */
+  .sg-d { fill:none; stroke-dasharray:1; stroke-linecap:round; stroke-linejoin:round; animation-timing-function:ease-in-out; }
+  .sg-pv * { transform-box:fill-box; transform-origin:center; }
+  .sg-pv .sg-nb { transform-box:view-box; }
+  @keyframes sgScroll { to { transform:translateX(-320px); } }
+  @keyframes sgBlinkA { 0%{opacity:1} 50%{opacity:0} 100%{opacity:0} }
+  @keyframes sgBlinkB { 0%{opacity:0} 50%{opacity:1} 100%{opacity:1} }
+  @keyframes sgBob2 { 0%{transform:translateY(0)} 50%{transform:translateY(-5px)} 100%{transform:translateY(0)} }
+  @keyframes sgBounce { 0%{transform:translateY(0) scale(1.1,.86)} 10%{transform:translateY(0) scale(1,1)} 48%{transform:translateY(-38px) scale(.96,1.06)} 86%{transform:translateY(0) scale(1,1)} 100%{transform:translateY(0) scale(1.1,.86)} }
+  @keyframes sgShadow { 0%,100%{transform:scale(1);opacity:.28} 48%{transform:scale(.62);opacity:.14} }
+  @keyframes sgSpin { to { transform:rotate(360deg); } }
+  @keyframes sgPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.14)} }
+  @keyframes sgBar { 0%,100%{transform:scaleY(.35)} 50%{transform:scaleY(1)} }
+  @keyframes sgSway { 0%,100%{transform:rotate(-7deg)} 50%{transform:rotate(7deg)} }
+  @keyframes sgFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  @keyframes sgHz { 0%{transform:translateY(0);opacity:0} 20%{opacity:1} 100%{transform:translateY(80px);opacity:1} }
+  @keyframes sgLift { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  @keyframes sgBoil { 0%{transform:rotate(0)} 50%{transform:rotate(6deg)} 100%{transform:rotate(0)} }
+  @keyframes sgPop { 0%{transform:scale(1)} 25%{transform:scale(1.1) rotate(-1.5deg)} 50%{transform:scale(.97)} 75%{transform:scale(1.07) rotate(1.5deg)} 100%{transform:scale(1)} }
+  @keyframes sgCf { 0%{opacity:0} 4%{opacity:1} 24%{opacity:1} 28%{opacity:0} 100%{opacity:0} }
+  @media (prefers-reduced-motion: reduce) { #styleBox .sg-pv * { animation-play-state:paused !important; } #styleBox { animation:none; } }
+</style>
+<style id="fontFaces"></style>
+</head>
+<body>
+<header>
+  <span class="logo"></span>
+  <h1>Motion <span>Studio</span></h1>
+  <button id="theme" title="Ganti tema: gelap atau silver"></button>
+</header>
+
+<main>
+  <div class="col">
+    <div class="card grow">
+      <div class="card-h">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" id="tCode" data-tab="code" aria-selected="true">Kode</button>
+          <button class="tab" role="tab" id="tEdit" data-tab="edit" aria-selected="false">Edit</button>
+          <button class="tab" role="tab" id="tAi" data-tab="ai" aria-selected="false">Ide AI</button>
+          <button class="tab" role="tab" id="tFont" data-tab="font" aria-selected="false">Font</button>
+          <button class="tab" role="tab" id="tMeta" data-tab="meta" aria-selected="false">Metadata</button>
+        </div>
+      </div>
+
+      <div class="pane" id="pCode">
+        <textarea id="code" spellcheck="false" aria-label="Kode Scene.jsx"></textarea>
+        <div id="sceneWarn" class="warn" hidden></div>
+        <div id="chkBox" hidden>
+          <div class="chk-h"><b id="chkTitle"></b><span class="spacer"></span>
+            <button id="chkFix" title="Perbaiki otomatis kesalahan yang umum, tanpa AI">Perbaiki otomatis</button>
+            <button id="chkUndo" hidden>Urungkan</button>
+            <button id="chkCopy" title="Salin laporan singkat (hanya baris yang salah) untuk ditempel ke AI">Salin laporan untuk AI</button>
+            <button id="chkX" title="Tutup" aria-label="Tutup">✕</button>
+          </div>
+          <div id="chkApplied" class="chk-ap" hidden></div>
+          <div id="chkList"></div>
+          <details><summary>Tempel tambalan dari AI</summary>
+            <textarea id="chkPatch" spellcheck="false" placeholder="LINE 271&#10;kode pengganti untuk baris itu"></textarea>
+            <button id="chkApply">Terapkan tambalan</button>
+          </details>
+        </div>
+        <div class="pane-f">
+          <button id="save">Simpan kode</button>
+          <button id="chk" title="Cari kesalahan kode dan perbaiki otomatis, tanpa AI">Periksa kode</button>
+          <button id="open">Buka file .jsx</button>
+          <input id="file" type="file" accept=".jsx,.js,.txt" hidden>
+          <button id="styleBtn" title="Pilih gaya animasi dan lihat contoh"><span class="sg-dot"></span>Gaya animasi <b id="styleCur">Otomatis</b></button>
+          <span class="spacer"></span>
+          <span class="muted" id="chkBadge"></span>
+          <span class="muted" id="lines"></span>
+        </div>
+
+        <div id="styleBox" role="dialog" aria-label="Gaya animasi" hidden>
+          <div class="sg-main">
+            <div class="sg-head"><h2>Gaya animasi</h2><p>Pilih tampilan video lalu lihat contoh geraknya. “Otomatis” membiarkan master memilih dari tema, sama seperti sebelumnya.</p></div>
+            <div id="sgGrid" class="sg-grid" role="radiogroup" aria-label="Pilih gaya animasi"></div>
+          </div>
+          <aside class="sg-side">
+            <div class="sg-body" aria-live="polite">
+            <div class="sg-prev" id="sgPrev"></div>
+            <div class="sg-title"><h3 id="sgName"></h3><span class="badge ok" id="sgBadge" hidden></span></div>
+            <p class="sg-tag" id="sgTag"></p>
+            <div class="sg-sec"><span>Cocok untuk</span><div class="sg-chips" id="sgFit"></div></div>
+            <div class="sg-sec"><span>Perilaku</span><ul id="sgNotes"></ul></div>
+            <div class="sg-sec"><span>Contoh command</span><code id="sgCmd"></code></div>
+            </div>
+            <div class="sg-bar">
+            <label class="sg-sw"><input type="checkbox" id="sgClean"><span><b>Mode bersih</b><i>Latar satu warna, tanpa efek tambahan (garis kecepatan, kilau, partikel, glow, bayangan).</i></span></label>
+            <div class="sg-act">
+              <button id="sgCopyMod" title="Salin blok modul gaya untuk ditempel ke chat master v16">Salin modul untuk master</button>
+              <button id="sgCopyIdea" title="Salin satu baris untuk ditempel di perintah prompt ide">Salin baris untuk prompt ide</button>
+              <button id="sgCopyCmd">Salin contoh command</button>
+            </div>
+            <div class="sg-foot"><span class="muted" id="sgDetect"></span><span class="spacer"></span><button id="sgDone" class="primary">Selesai</button></div>
+            </div>
+          </aside>
+          <button id="sgX" class="sg-x" aria-label="Tutup" title="Tutup (Esc)">✕</button>
+        </div>
+      </div>
+
+      <div class="pane" id="pAi" hidden>
+        <div class="pad">
+          <textarea id="prompt" placeholder="Contoh: lower third berita, judul &quot;Breaking News&quot; masuk dari kiri dengan garis kuning, warna biru tua, 5 detik"></textarea>
+          <div class="row"><button class="primary" id="gen">Buat kode dengan AI</button><span class="muted">Tanpa API key? Tempel kode dari AI lain di tab Kode, lalu Simpan kode.</span></div>
+        </div>
+      </div>
+
+      <div class="pane" id="pFont" hidden>
+        <div class="ftool">
+          <button id="addFont">Tambah font</button>
+          <input id="fontFile" type="file" accept=".zip,.ttf,.otf,.woff,.woff2" multiple hidden>
+          <button id="copyFonts" title="Salin daftar font untuk ditempel di bawah perintah master prompt">Salin daftar untuk prompt</button>
+          <span class="spacer"></span>
+          <input id="fontText" value="Aa Bb Cc 0123" aria-label="Teks contoh" title="Teks contoh">
+        </div>
+        <div id="fontList"></div>
+        <div class="fnote">
+          <p class="msg" id="fontMsg"></p>
+          Tambahkan file .zip, .ttf, atau .otf dari dafont. Di scene cukup tulis nama font di <code>fontFamily</code>, tanpa import.
+          Untuk video yang dijual, pakai hanya font berlabel "100% Free", OFL, atau public domain; "Free for personal use" dan "Demo" tidak boleh untuk komersial.
+        </div>
+      </div>
+
+      <div class="pane" id="pMeta" hidden>
+        <div class="ms">
+          <div id="mStatus"></div>
+          <div>
+            <h3>1 · Pengaturan</h3>
+            <div class="mrow">
+              <label>Format CSV
+                <select id="mMarket"><option value="adobe">Adobe Stock</option><option value="shutterstock">Shutterstock</option></select>
+              </label>
+              <label>Model Gemini (gratis)
+                <select id="mModel"></select>
+              </label>
+              <label>Frame per video
+                <select id="mFrames"><option>3</option><option selected>4</option><option>6</option></select>
+              </label>
+              <label style="flex:1;min-width:240px">Catatan untuk semua file (opsional)
+                <input id="mGnote" type="text" maxlength="300" placeholder="mis. seamless loop, 2d animation (gerakan tidak bisa ditebak dari frame diam)">
+              </label>
+            </div>
+          </div>
+          <div>
+            <h3>2 · Pilih file dari folder out</h3>
+            <div class="mrow mid" style="margin-bottom:8px">
+              <button id="mAll">Pilih semua</button><button id="mNone">Kosongkan</button><button id="mReload">Muat ulang</button>
+              <span class="muted" id="mFcount"></span>
+            </div>
+            <div class="mtab" style="max-height:230px"><table id="mFtable"><thead><tr><th style="width:28px"></th><th>File</th><th>Ukuran</th><th>Tanggal</th><th>Catatan file ini (opsional)</th></tr></thead><tbody></tbody></table></div>
+            <div class="mrow mid" style="margin-top:9px">
+              <button class="primary" id="mGo">Generate metadata</button>
+              <button id="mStop" hidden>Hentikan</button>
+              <div style="flex:1;min-width:180px;display:flex;flex-direction:column;gap:4px"><div class="bar"><i id="mFill"></i></div><span class="muted" id="mProg"></span></div>
+            </div>
+          </div>
+          <div id="mRes" hidden>
+            <h3>3 · Hasil (bisa disunting)</h3>
+            <div class="mtab"><table id="mRtable" data-market="adobe"><thead><tr>
+              <th>Frame</th><th>File</th><th>Judul / deskripsi</th><th>Keyword</th>
+              <th class="ad">Kategori Adobe</th><th class="ss">Kategori Shutterstock</th><th class="ss">Illustration</th></tr></thead><tbody></tbody></table></div>
+            <div class="mrow mid" style="margin-top:9px">
+              <button id="mDl">Unduh CSV saja</button>
+              <button class="primary" id="mExp">Ekspor: CSV + salin file bernama sama</button>
+            </div>
+            <p class="note" style="margin-top:7px">Nama file mengikuti judul (maks 30 karakter, batas Adobe) dan sama persis dengan kolom Filename di CSV. Ekspor menyalin file ke <code>out/export/…</code> dengan nama itu, jadi tinggal diunggah. Unggah file dulu ke situs, baru CSV-nya.</p>
+            <p class="mnote ok" id="mMsg" hidden style="margin-top:7px"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card">
+      <div class="card-h"><span class="ttl">Output</span></div>
+      <div class="card-b">
+        <div class="grid">
+          <label><span class="lt">Rasio <span class="badge" id="ratioHint" hidden></span></span>
+            <select id="ratio"><option value="landscape">16:9 horizontal</option><option value="portrait">9:16 vertikal</option></select>
+          </label>
+          <label>Resolusi
+            <select id="size"><option value="1080">1080p (1920×1080)</option><option value="2k">2K (2560×1440)</option><option value="4k">4K (3840×2160)</option></select>
+          </label>
+          <label>FPS
+            <select id="fps"><option>24</option><option selected>30</option><option>60</option></select>
+          </label>
+          <label>Durasi (detik)
+            <input id="dur" type="number" min="1" max="120" step="0.5" value="5">
+          </label>
+          <label>Format
+            <select id="format">
+              <option value="mp4">MP4 H.264</option>
+              <option value="h265">MP4 H.265</option>
+              <option value="mov">MOV ProRes 422 HQ</option>
+              <option value="mov-alpha">MOV ProRes 4444 (alpha)</option>
+              <option value="webm-alpha">WebM VP9 (alpha)</option>
+              <option value="webm">WebM VP9</option>
+            </select>
+          </label>
+          <label id="lQuality">Kualitas
+            <select id="quality">
+              <option value="fast">Cepat (draf)</option>
+              <option value="high" selected>Tinggi</option>
+              <option value="max">Maksimal</option>
+            </select>
+          </label>
+          <label id="lBg">Latar belakang
+            <select id="bg">
+              <option value="scene">Sesuai scene</option>
+              <option value="transparent">Transparan</option>
+            </select>
+          </label>
+          <label id="lBitrate">Bitrate (Mbps)
+            <input id="bitrate" type="number" min="1" max="500" step="1" placeholder="Otomatis">
+          </label>
+        </div>
+        <p class="note" id="note" hidden></p>
+      </div>
+    </div>
+
+    <div class="card grow">
+      <div class="card-h">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" id="tabFrame" aria-selected="true">Frame</button>
+          <button class="tab" role="tab" id="tabVideo" aria-selected="false" disabled>Video</button>
+        </div>
+      </div>
+      <div class="card-b">
+        <div class="row">
+          <span class="muted" style="flex:none">Detik ke-</span>
+          <input id="sec" type="number" min="0" step="0.5" value="1" style="flex:0 0 64px" aria-label="Detik ke-" title="Detik ke-">
+          <select id="pvbg" style="flex:1" aria-label="Latar pratinjau" title="Latar pratinjau">
+            <option value="checker">Kotak-kotak</option>
+            <option value="#ffffff">Putih</option>
+            <option value="#000000">Hitam</option>
+            <option value="#808080">Abu-abu</option>
+          </select>
+          <button id="prev">Lihat frame</button>
+        </div>
+        <div id="pvEmpty" class="stage empty">Belum ada frame. Klik "Lihat frame".</div>
+        <div id="pvwrap" class="stage checker" hidden><img id="img" alt=""></div>
+        <div id="vwrap" class="stage checker" hidden><video id="vid" controls></video></div>
+        <p class="note" id="pvStats" hidden></p>
+      </div>
+    </div>
+
+    <div class="card go">
+      <div class="card-b">
+        <button class="primary big" id="render">Render video</button>
+        <div class="bar" id="bar"><i id="fill"></i></div>
+        <div id="warn" class="warn" hidden></div>
+        <a id="dl" hidden download>Unduh file</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="ed" hidden>
+  <div class="top">
+    <button id="edBack" title="Kembali ke tampilan utama (Esc)">← Kembali</button>
+    <span class="sep"></span><span class="ttl">Edit</span>
+    <span class="sep"></span>
+    <label>Rasio <select id="edRatio"><option value="landscape">16:9</option><option value="portrait">9:16</option></select></label>
+    <label>FPS <select id="edFps"><option>24</option><option>30</option><option>60</option></select></label>
+    <label>Durasi <input id="edDur" type="number" min="1" max="120" step="0.5"> detik</label>
+    <span class="grow"></span>
+    <span class="msg" id="edMsg"></span>
+    <div class="pg" id="edPg" hidden><i id="edFill"></i></div>
+    <a id="edDl" hidden download>Unduh file</a>
+    <button class="primary" id="edRender">Render video</button>
+  </div>
+  <div class="body">
+    <div class="cv">
+      <div class="stage2" id="edStage"><div class="art" id="edArt"><iframe id="live" title="Pratinjau langsung" allow="autoplay"></iframe></div></div>
+      <div class="sb"><span class="lmsg" id="lMsg"></span><span id="edInfo"></span></div>
+    </div>
+    <aside>
+      <div class="ah"><span class="ttl">Properti</span><span class="cnt" id="eCount"></span></div>
+      <div class="tools">
+        <input id="eFilter" type="search" placeholder="Cari..." aria-label="Cari parameter">
+        <button id="eReset" title="Kembalikan semua nilai ke kondisi saat kode dimuat">Reset semua</button>
+        <button id="eReload" title="Bangun ulang pratinjau dari kode saat ini">Muat ulang</button>
+      </div>
+      <div class="scroll"><div id="eStatus"></div><div id="eList"></div></div>
+    </aside>
+  </div>
+</div>
+
+<footer><div id="status" role="status"></div></footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const post = async (url, body) => {
+  const r = await fetch(url, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || 'Terjadi kesalahan');
+  return d;
+};
+const settings = () => ({ratio:$('ratio').value, size:$('size').value, fps:+$('fps').value, format:$('format').value, quality:$('quality').value, durationSec:+$('dur').value, bitrate:$('bitrate').value ? +$('bitrate').value : null, transparent:$('bg').value === 'transparent'});
+const say = (msg, err) => { $('status').textContent = msg; $('status').className = err ? 'err' : ''; if (err && /^Kode punya \d+ kesalahan/.test(msg)) ckOpen(false); };
+const busy = (btn, on, label) => { btn.disabled = on; if (label) btn.textContent = label; };
+const ALPHA = ['mov-alpha', 'webm-alpha'];
+
+// ===== Tema: gelap (hitam) atau silver; default mengikuti sistem =====
+const curTheme = () => document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+const paintTheme = () => { $('theme').textContent = curTheme() === 'dark' ? 'Gelap' : 'Silver'; };
+$('theme').onclick = () => {
+  const t = curTheme() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('ms-theme', t); } catch {}
+  paintTheme();
+};
+paintTheme();
+const tip = (id, text) => { $(id).title = text; };
+
+// ===== Tab panel kiri =====
+const showTab = (name) => {
+  for (const [key, btn, pane] of [['code', 'tCode', 'pCode'], ['ai', 'tAi', 'pAi'], ['font', 'tFont', 'pFont'], ['meta', 'tMeta', 'pMeta']]) {
+    $(btn).setAttribute('aria-selected', String(key === name));
+    $(pane).hidden = key !== name;
+  }
+  document.querySelector('main').classList.toggle('wide', name === 'meta'); // tab Metadata memakai lebar penuh
+  if (name === 'meta' && !M.loaded) mInit();
+};
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => (b.dataset.tab === 'edit' ? openEditor() : showTab(b.dataset.tab))));
+
+// ===== Preview: Frame atau Video =====
+const pane = (name) => {
+  const hasFrame = !!$('img').getAttribute('src');
+  $('pvEmpty').hidden = !(name === 'frame' && !hasFrame);
+  $('pvwrap').hidden = !(name === 'frame' && hasFrame);
+  $('vwrap').hidden = name !== 'video';
+  $('tabFrame').setAttribute('aria-selected', String(name === 'frame'));
+  $('tabVideo').setAttribute('aria-selected', String(name === 'video'));
+};
+$('tabFrame').onclick = () => pane('frame');
+$('tabVideo').onclick = () => pane('video');
+
+// ===== Catatan singkat di bawah pengaturan =====
+const syncNote = () => {
+  const notes = [];
+  if ($('bg').value === 'transparent') notes.push('Transparan: hanya MOV ProRes 4444 dan WebM VP9 yang menyimpan alpha. App memeriksa scene sebelum render.');
+  else if ($('format').value.startsWith('mov')) notes.push('ProRes memakai bitrate tetap.');
+  $('note').textContent = notes.join(' ');
+  $('note').hidden = notes.length === 0;
+};
+
+const BR_HINT = {'1080': '15–30', '2k': '30–60', '4k': '50–100'};
+const syncBitrate = () => {
+  const prores = $('format').value.startsWith('mov');
+  $('bitrate').disabled = prores;
+  tip('lBitrate', prores
+    ? 'ProRes memakai bitrate tetap, kolom ini diabaikan.'
+    : `Kosong = otomatis (kualitas CRF 16). Saran umum ${$('size').selectedOptions[0].text.split(' ')[0]}: ${BR_HINT[$('size').value]} Mbps (60 fps kira-kira 1,5× lebih tinggi).`);
+  syncNote();
+};
+['size', 'format'].forEach((id) => $(id).addEventListener('change', syncBitrate));
+syncBitrate();
+
+// ===== Rasio layar: 16:9 atau 9:16 =====
+const RATIO_DIM = {landscape: [1920, 1080], portrait: [1080, 1920]};
+const RATIO_LABEL = {landscape: '16:9', portrait: '9:16'};
+const SIZE_SCALE = {'1080': 1, '2k': 2560 / 1920, '4k': 2};
+const SIZE_NAME = {'1080': '1080p', '2k': '2K', '4k': '4K'};
+// Kanvas yang ditulis scene: baris "// CANVAS: 1080x1920", atau viewBox besar pada svg (sama dengan logika server)
+const detectCanvas = (code) => {
+  const c = code.match(/\/\/\s*CANVAS\s*:\s*(\d{3,5})\s*[x×]\s*(\d{3,5})/i);
+  const sizes = c ? [[+c[1], +c[2]]] : [...code.matchAll(/viewBox\s*=\s*["']0 0 (\d{3,5}) (\d{3,5})["']/g)].map((m) => [+m[1], +m[2]]).filter(([w, h]) => Math.max(w, h) >= 1000);
+  const kinds = new Set(sizes.map(([w, h]) => (h > w ? 'portrait' : w > h ? 'landscape' : 'square')));
+  return kinds.size === 1 && !kinds.has('square') ? [...kinds][0] : null;
+};
+const syncRatio = () => {
+  const ratio = $('ratio').value;
+  const [w, h] = RATIO_DIM[ratio];
+  for (const o of $('size').options) o.textContent = `${SIZE_NAME[o.value]} (${Math.round(w * SIZE_SCALE[o.value])}×${Math.round(h * SIZE_SCALE[o.value])})`;
+  const canvas = detectCanvas($('code').value);
+  const badge = $('ratioHint');
+  let text = '', cls = 'badge', full = '';
+  if (canvas && canvas === ratio) { text = 'sesuai scene'; cls = 'badge ok'; full = `Cocok dengan kanvas scene (${RATIO_LABEL[canvas]}).`; }
+  else if (canvas) { text = `scene ${RATIO_LABEL[canvas]}`; cls = 'badge bad'; full = `Tidak cocok: scene ditulis untuk ${RATIO_LABEL[canvas]}, sedangkan rasio ${RATIO_LABEL[ratio]} dipilih.`; }
+  else if (ratio === 'portrait') { text = 'scene tanpa penanda'; cls = 'badge bad'; full = 'Scene ini tidak menyebut kanvasnya (baris // CANVAS). Scene lama dibuat untuk 16:9; untuk vertikal buat scene baru dengan master prompt v11.'; }
+  badge.textContent = text; badge.className = cls; badge.title = full; badge.hidden = !text;
+  syncBitrate();
+};
+// Saat scene baru dimuat atau ditempel dan kanvasnya berubah, rasio mengikuti. Pilihan manual tetap menang selama kanvas scene tidak berganti.
+let lastCanvas = null;
+const followCanvas = (code, announce) => {
+  const c = detectCanvas(code);
+  if (c !== lastCanvas) {
+    lastCanvas = c;
+    if (c && $('ratio').value !== c) {
+      $('ratio').value = c;
+      if (announce) say(`Rasio diubah ke ${RATIO_LABEL[c]} mengikuti kanvas scene. Ganti lagi di Output kalau perlu.`);
+    }
+  }
+  syncRatio();
+};
+$('ratio').addEventListener('change', syncRatio);
+const showWarn = (list) => {
+  const items = [...new Set((list || []).filter(Boolean))];
+  $('sceneWarn').textContent = items.map((t) => '• ' + t).join('\n');
+  $('sceneWarn').hidden = items.length === 0;
+};
+let genWarnings = [];
+
+// ===== Kualitas render =====
+const Q_HINT = {
+  fast: 'Frame disimpan sebagai JPEG kualitas 80. Paling cepat, tapi bisa tampak kabur dan bergaris di gradasi gelap. Cocok untuk draf.',
+  high: 'Frame PNG tanpa kompresi, warna bt709, dan encoder yang lebih teliti. Render lebih lambat dari Cepat, hasil jauh lebih bersih.',
+  max: 'Seperti Tinggi, dengan encoder paling teliti dan bitrate lebih besar. File paling besar dan render paling lama.',
+};
+const syncQuality = () => {
+  const alpha = ALPHA.includes($('format').value);
+  $('quality').disabled = alpha;
+  tip('lQuality', alpha
+    ? 'Format transparan sudah memakai frame PNG, jadi pilihan ini tidak mengubah apa pun.'
+    : Q_HINT[$('quality').value] + ' Frame preview selalu PNG, jadi bisa tampak lebih tajam daripada video hasil render Cepat.');
+};
+$('quality').addEventListener('change', syncQuality);
+$('format').addEventListener('change', syncQuality);
+
+// ===== Latar belakang transparan =====
+const pct = (v) => (v > 0 && v < 0.1 ? (v * 100).toFixed(1) : Math.round(v * 100)) + '%';
+const syncBg = (from) => {
+  const fmt = $('format');
+  if (from === 'format' && ALPHA.includes(fmt.value)) $('bg').value = 'transparent';
+  const on = $('bg').value === 'transparent';
+  [...fmt.options].forEach((o) => { o.disabled = on && !ALPHA.includes(o.value); });
+  if (on && !ALPHA.includes(fmt.value)) fmt.value = 'mov-alpha';
+  syncBitrate();
+  syncQuality();
+};
+$('bg').addEventListener('change', () => syncBg('bg'));
+$('format').addEventListener('change', () => syncBg('format'));
+const paintView = (id, v) => { $(id).classList.toggle('checker', v === 'checker'); $(id).style.background = v === 'checker' ? '' : v; };
+$('pvbg').addEventListener('change', () => { paintView('pvwrap', $('pvbg').value); paintView('vwrap', $('pvbg').value); });
+syncBg('init');
+syncRatio();
+
+const countLines = () => { const n = $('code').value ? $('code').value.split('\n').length : 0; $('lines').textContent = `${n} baris`; };
+fetch('/api/code').then(r => r.json()).then(d => { $('code').value = d.code; countLines(); followCanvas(d.code, true); });
+$('code').addEventListener('input', () => { countLines(); followCanvas($('code').value, true); });
+$('open').onclick = () => $('file').click();
+$('file').onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $('code').value = await f.text();
+  countLines();
+  say(`File "${f.name}" dimuat. Klik Simpan kode atau langsung Render video.`);
+  followCanvas($('code').value, false);
+  e.target.value = '';
+};
+
+$('gen').onclick = async () => {
+  const b = $('gen'); busy(b, true, 'AI sedang menulis kode...'); say('');
+  try {
+    const d = await post('/api/generate', {prompt:$('prompt').value, ...settings()});
+    $('code').value = d.code; countLines(); followCanvas(d.code, false); showWarn(d.warnings);
+    showTab('code');
+    say('Kode tersimpan. Lihat frame atau langsung render.');
+  }
+  catch (e) { say(e.message, true); }
+  busy(b, false, 'Buat kode dengan AI');
+};
+
+$('save').onclick = async () => {
+  try { const d = await post('/api/generate', {code:$('code').value, ratio:$('ratio').value}); if (d.notice) $('code').value = d.code; showWarn(d.warnings); say(d.notice || 'Kode disimpan.'); } catch (e) { say(e.message, true); }
+};
+
+$('prev').onclick = async () => {
+  const b = $('prev'); busy(b, true, 'Memuat...'); say('');
+  try {
+    const g = await post('/api/generate', {code:$('code').value, ratio:$('ratio').value});
+    const d = await post('/api/preview', {...settings(), second:+$('sec').value});
+    showWarn([...(g.warnings || []), ...(d.warnings || [])]);
+    $('pvwrap').classList.toggle('portrait', d.size ? d.size.h > d.size.w : $('ratio').value === 'portrait');
+    $('img').src = d.url; pane('frame');
+    if (d.stats) {
+      const s = d.stats;
+      $('pvStats').textContent = s.transparent < 0.005
+        ? 'Frame ini TIDAK transparan: scene menggambar background atau overlay penuh di sini.'
+        : `Transparan ${pct(s.transparent)} · tepi lembut ${pct(s.partial)} · solid ${pct(s.solid)}`;
+      $('pvStats').hidden = false;
+    } else { $('pvStats').textContent = ''; $('pvStats').hidden = true; }
+  } catch (e) { say(e.message, true); }
+  busy(b, false, 'Lihat frame');
+};
+
+$('render').onclick = async () => {
+  const b = $('render'); busy(b, true, 'Merender...'); $('bar').classList.add('run'); $('warn').hidden = true; $('dl').hidden = true; $('fill').style.width = '0';
+  $('tabVideo').disabled = true; pane('frame');
+  try {
+    genWarnings = (await post('/api/generate', {code:$('code').value, ratio:$('ratio').value})).warnings || [];
+    showWarn(genWarnings);
+    await post('/api/render', settings());
+    const timer = setInterval(async () => {
+      const j = await (await fetch('/api/job')).json();
+      $('fill').style.width = Math.round((j.progress || 0) * 100) + '%';
+      if (j.status === 'rendering') say(`${j.stage} ${Math.round((j.progress || 0) * 100)}%`);
+      if (j.status === 'done') {
+        clearInterval(timer); busy(b, false, 'Render video'); $('bar').classList.remove('run');
+        const r = j.report;
+        say(r ? `Selesai. Transparansi rata-rata ${pct(r.average)}.${j.file.endsWith('.mov') ? ' File MOV tidak bisa diputar di browser, buka di Premiere, After Effects, atau DaVinci Resolve.' : ''}` : 'Selesai.');
+        if (r && r.warnings.length) { $('warn').textContent = r.warnings.join(' '); $('warn').hidden = false; }
+        showWarn([...genWarnings, ...(j.warnings || [])]);
+        $('dl').href = j.file; $('dl').hidden = false;
+        $('vwrap').classList.toggle('portrait', j.ratio === 'portrait');
+        if (/\.(mp4|webm)$/.test(j.file)) { $('vid').src = j.file; $('tabVideo').disabled = false; pane('video'); }
+      }
+      if (j.status === 'error') { clearInterval(timer); say(j.error, true); busy(b, false, 'Render video'); $('bar').classList.remove('run'); }
+    }, 700);
+  } catch (e) { say(e.message, true); busy(b, false, 'Render video'); $('bar').classList.remove('run'); }
+};
+
+// ===== Font kustom =====
+let FONTS = [];
+const K = {}; // lebar rata-rata font dibanding Arial Black, dipakai sebagai argumen k pada fit()
+const SAMPLE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const fmsg = (msg, err) => { $('fontMsg').textContent = msg; $('fontMsg').className = err ? 'msg err' : 'msg'; $('fontMsg').hidden = !msg; };
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+const copy = async (text, label) => {
+  try { await navigator.clipboard.writeText(text); fmsg(`${label} disalin.`); }
+  catch { fmsg('Gagal menyalin. Buka app lewat http://localhost:3000.', true); }
+};
+const widthK = async (family) => {
+  if (K[family]) return K[family];
+  try {
+    await document.fonts.load(`100px "${family}"`);
+    const g = document.createElement('canvas').getContext('2d');
+    g.font = '100px "Arial Black"';
+    const base = g.measureText(SAMPLE).width;
+    g.font = `100px "${family}"`;
+    K[family] = base > 0 ? Math.round((g.measureText(SAMPLE).width / base) * 100) / 100 : 1;
+  } catch { K[family] = 1; }
+  return K[family];
+};
+const fontLine = async (f) => `const FONT = "'${f.family}', 'Arial Black', Impact, sans-serif";\nconst FONT_K = ${await widthK(f.family)}; // lebar relatif Arial Black, untuk fit()`;
+
+const renderFonts = () => {
+  $('fontFaces').textContent = FONTS.map((f) => `@font-face{font-family:"${f.family}";src:url("/fonts/${encodeURIComponent(f.file)}");}`).join('\n');
+  const box = $('fontList');
+  box.textContent = '';
+  if (!FONTS.length) { box.append(el('p', 'empty', 'Belum ada font kustom. Klik "Tambah font".')); return; }
+  for (const f of FONTS) {
+    const row = el('div', 'frow');
+    const name = el('div', 'fname', f.family);
+    const meta = el('span', 'fk', 'mengukur lebar...');
+    name.append(meta);
+    const sample = el('div', 'fsample', $('fontText').value || f.family);
+    sample.style.fontFamily = `"${f.family}", sans-serif`;
+    const actions = el('div', 'fact');
+    const add = (label, title, fn, cls = '') => { const b = el('button', ('sm ' + cls).trim(), label); b.title = title; b.onclick = fn; actions.append(b); };
+    add('Nama', 'Salin nama font', () => copy(f.family, 'Nama font'));
+    add('FONT', 'Salin baris FONT dan FONT_K', async () => copy(await fontLine(f), 'Baris FONT'));
+    add('Hapus', 'Hapus font', async () => {
+      if (!confirm(`Hapus font "${f.family}"?`)) return;
+      try {
+        const r = await fetch('/api/fonts?file=' + encodeURIComponent(f.file), {method: 'DELETE'});
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || 'Gagal menghapus');
+        FONTS = d.fonts; renderFonts(); fmsg(`Font "${f.family}" dihapus.`);
+      } catch (e) { fmsg(e.message, true); }
+    }, 'danger');
+    row.append(name, sample, actions);
+    box.append(row);
+    widthK(f.family).then((k) => { meta.textContent = `lebar ×${k}`; });
+  }
+};
+
+$('fontText').addEventListener('input', () => document.querySelectorAll('.fsample').forEach((n) => { n.textContent = $('fontText').value; }));
+$('addFont').onclick = () => $('fontFile').click();
+$('fontFile').onchange = async (e) => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  if (!files.length) return;
+  const saved = [], errors = [];
+  fmsg('Mengunggah...');
+  for (const f of files) {
+    try {
+      const r = await fetch('/api/fonts?name=' + encodeURIComponent(f.name), {method: 'POST', headers: {'content-type': 'application/octet-stream'}, body: f});
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Gagal mengunggah (file terlalu besar?)');
+      saved.push(...d.saved); FONTS = d.fonts;
+    } catch (err) { errors.push(`${f.name}: ${err.message}`); }
+  }
+  renderFonts();
+  fmsg([saved.length ? `Font ditambahkan: ${saved.join(', ')}.` : '', ...errors].filter(Boolean).join('\n'), errors.length > 0);
+};
+
+$('copyFonts').onclick = async () => {
+  if (!FONTS.length) return fmsg('Belum ada font untuk disalin.', true);
+  const lines = await Promise.all(FONTS.map(async (f) => `- '${f.family}' | k=${await widthK(f.family)}`));
+  copy([
+    '# FONTS (custom fonts installed in my app, already loaded for preview and render)',
+    'Format: family | k (average glyph width relative to Arial Black).',
+    ...lines,
+    'Use only these families (or the default system stack), written by exact name in fontFamily, followed by the default fallback stack. Set FONT_K to the k of the main font so fit() matches the real glyph widths; a text in another listed font passes its own k as the third argument of fit(). Never import, load or embed font files.',
+  ].join('\n'), 'Daftar font');
+};
+
+fmsg('');
+fetch('/api/fonts').then((r) => r.json()).then((d) => { FONTS = d.fonts; renderFonts(); }).catch(() => {});
+
+// ===== Metadata microstock (Adobe Stock + Shutterstock) =====
+const M = {cfg: null, files: [], rows: [], timer: null, loaded: false};
+const mEsc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const mKb = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB');
+const mApi = async (path, body) => {
+  const r = await fetch(path, body ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)} : undefined);
+  const t = await r.text(); let d;
+  try { d = JSON.parse(t); } catch { throw new Error(`Balasan server bukan JSON (HTTP ${r.status}). Pastikan server dijalankan ulang setelah memasang server/metadata.mjs.`); }
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+};
+// Nama file ekspor dari judul: sama dengan server/metadata.mjs (slugName + exportNames)
+const M_DROP = new Set(['of', 'the', 'a', 'an', 'and', 'with', 'in', 'on', 'for', 'to', 'at', 'from', 'by', 'seamless', 'loop', 'animation', 'shot', 'view']);
+const mSlug = (title, ext, max = 30) => {
+  const room = max - ext.length;
+  const all = String(title || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const kept = all.filter((w) => !M_DROP.has(w));
+  let s = (kept.length >= 2 ? kept : all).join('-');
+  if (s.length > room) {
+    let cut = s.slice(0, room);
+    if (s[room] !== '-') { const i = cut.lastIndexOf('-'); if (i >= room * 0.5) cut = cut.slice(0, i); }
+    s = cut.replace(/-+$/, '');
+  }
+  return (s || 'clip') + ext;
+};
+const mNames = (rows) => {
+  const used = new Set();
+  return rows.map((r) => {
+    const ext = (r.file.match(/\.[^.]+$/) || [''])[0].toLowerCase();
+    let name = mSlug(r.title, ext);
+    for (let n = 2; used.has(name); n++) { const suf = '-' + n; name = mSlug(r.title, ext, 30 - suf.length).slice(0, -ext.length) + suf + ext; }
+    used.add(name);
+    return name;
+  });
+};
+const mGood = () => M.rows.filter((r) => !r.error);
+const mRefreshNames = () => {
+  const good = mGood(); const names = mNames(good);
+  good.forEach((r, i) => { const n = document.querySelector(`#mRtable tr[data-file="${CSS.escape(r.file)}"] .nfn`); if (n) n.textContent = '→ ' + names[i]; });
+};
+
+async function mInit() {
+  M.loaded = true;
+  try {
+    M.cfg = await mApi('/api/meta/status');
+    $('mModel').innerHTML = M.cfg.models.map((m) => `<option ${m === M.cfg.model ? 'selected' : ''}>${mEsc(m)}</option>`).join('');
+    const msgs = [];
+    if (!M.cfg.hasKey) msgs.push('<b>GEMINI_API_KEY belum diatur.</b> Buat key gratis di aistudio.google.com/apikey, lalu di cmd: <code>set GEMINI_API_KEY=...</code> (atau beberapa key: <code>set GEMINI_API_KEYS=key1,key2,key3</code>, tanpa spasi dan tanda kutip) sebelum <code>node server\\index.mjs</code>.');
+    
+    if (!M.cfg.ffmpeg) msgs.push('<b>ffmpeg tidak ditemukan.</b> Pasang ffmpeg ke PATH, atau set <code>FFMPEG_PATH</code>.');
+    if (!M.cfg.prompt) msgs.push('<b>prompts/MASTER_METADATA_VIDEO.txt tidak ada.</b> Taruh file brief metadata di folder itu.');
+    $('mStatus').innerHTML = msgs.map((m) => `<p class="mnote" style="margin-bottom:6px">${m}</p>`).join('') +
+      (M.cfg.keyCount > 1 ? `<p class="mnote ok">${M.cfg.keyCount} key aktif: dipakai bergiliran, ${Math.min(M.cfg.keyCount, 3)} video diproses bersamaan.</p>` : '');
+    await mLoadFiles();
+  } catch (e) { M.loaded = false; $('mStatus').innerHTML = `<p class="mnote">${mEsc(e.message)}</p>`; }
+}
+
+async function mLoadFiles() {
+  M.files = (await mApi('/api/meta/files')).files;
+  const old = new Map([...document.querySelectorAll('#mFtable tbody tr')].map((tr) => [tr.dataset.name, tr.querySelector('input[type=text]').value]));
+  $('mFtable').querySelector('tbody').innerHTML = M.files.map((f, i) => `<tr data-name="${mEsc(f.name)}">
+    <td><input type="checkbox"></td>
+    <td class="fn">${mEsc(f.name)}${f.hints.length ? ' <span class="pill" title="Dibaca dari nama file: alpha atau vertikal">petunjuk dari nama</span>' : ''}</td>
+    <td class="muted">${mKb(f.size)}</td><td class="muted">${new Date(f.mtime).toLocaleString('id-ID')}</td>
+    <td><input type="text" maxlength="300" value="${mEsc(old.get(f.name) || '')}" placeholder="mis. camera push in"></td></tr>`).join('');
+  $('mFcount').textContent = M.files.length ? `${M.files.length} file video` : 'Tidak ada file video di folder out.';
+}
+const mSelected = () => [...document.querySelectorAll('#mFtable tbody tr')].filter((tr) => tr.querySelector('input[type=checkbox]').checked)
+  .map((tr) => ({name: tr.dataset.name, note: tr.querySelector('input[type=text]').value.trim()}));
+const mCheckAll = (on) => document.querySelectorAll('#mFtable input[type=checkbox]').forEach((c) => { c.checked = on; });
+$('mAll').onclick = () => mCheckAll(true);
+$('mNone').onclick = () => mCheckAll(false);
+$('mReload').onclick = () => mLoadFiles().catch((e) => say(e.message, true));
+
+const mBusy = (on) => { $('mGo').disabled = on; $('mStop').hidden = !on; };
+$('mGo').onclick = async () => {
+  const sel = mSelected();
+  if (!sel.length) return say('Pilih minimal satu file di daftar.', true);
+  try {
+    mBusy(true); say(''); $('mFill').style.width = '0';
+    M.rows = []; $('mRtable').querySelector('tbody').textContent = ''; $('mRes').hidden = true; $('mMsg').hidden = true;
+    await mApi('/api/meta/start', {files: sel, model: $('mModel').value, frames: $('mFrames').value, globalNote: $('mGnote').value.trim()});
+    mPoll();
+  } catch (e) { mBusy(false); say(e.message, true); }
+};
+$('mStop').onclick = () => mApi('/api/meta/cancel', {}).catch(() => {});
+
+function mPoll() {
+  clearInterval(M.timer);
+  M.timer = setInterval(async () => {
+    try {
+      const j = await mApi('/api/meta/job');
+      $('mFill').style.width = j.total ? (100 * j.done / j.total) + '%' : '0';
+      $('mProg').textContent = j.status === 'running' ? `${j.done}/${j.total} · memproses ${j.current} (${j.model})` : `${j.done}/${j.total} selesai`;
+      // hanya baris baru yang ditambahkan; baris lama (yang mungkin sudah kamu sunting) tidak diganti
+      (j.rows || []).forEach((r) => { if (!M.rows.some((x) => x.file === r.file)) { M.rows.push({...r}); mAddRow(M.rows[M.rows.length - 1]); } });
+      $('mRes').hidden = !M.rows.length;
+      if (j.status !== 'running') { clearInterval(M.timer); mBusy(false); }
+    } catch (e) { clearInterval(M.timer); mBusy(false); say(e.message, true); }
+  }, 1200);
+}
+
+const mOpts = (list, cur, blank) => (blank ? '<option value=""></option>' : '') + list.map((c) => `<option value="${mEsc(c)}" ${c === cur ? 'selected' : ''}>${mEsc(c)}</option>`).join('');
+const mAdobeOpts = (cur) => M.cfg.adobeCats.map((c, i) => `<option value="${mEsc(c)}" ${c === cur ? 'selected' : ''}>${i + 1}. ${mEsc(c)}</option>`).join('');
+
+function mAddRow(r) {
+  const tr = document.createElement('tr'); tr.dataset.file = r.file; $('mRtable').querySelector('tbody').appendChild(tr);
+  if (r.error) { tr.innerHTML = `<td></td><td class="fn">${mEsc(r.file)}</td><td colspan="5"><span class="pill bad" style="margin:0 6px 0 0">gagal</span>${mEsc(r.error)}</td>`; return; }
+  const ss = (r.ssCategories || '').split(',').map((s) => s.trim());
+  tr.innerHTML = `<td>${r.thumb ? `<img class="thumb" src="${mEsc(r.thumb)}" alt="">` : ''}</td>
+    <td class="fn">${mEsc(r.file)}<div class="nfn"></div>${(r.warnings || []).map((w) => `<div class="cnt w">${mEsc(w)}</div>`).join('')}</td>
+    <td class="w-title"><input type="text" data-f="title" value="${mEsc(r.title)}"><div class="cnt" data-c="title"></div></td>
+    <td class="w-kw"><textarea data-f="keywords" spellcheck="false">${mEsc(r.keywords)}</textarea><div class="cnt" data-c="kw"></div></td>
+    <td class="ad w-cat"><select data-f="adobeCategory">${mAdobeOpts(r.adobeCategory)}</select></td>
+    <td class="ss w-cat"><select data-f="ss1">${mOpts(M.cfg.ssCats, ss[0], false)}</select><select data-f="ss2">${mOpts(M.cfg.ssCats, ss[1], true)}</select></td>
+    <td class="ss"><select data-f="illustration">${mOpts(['yes', 'no'], r.illustration, false)}</select></td>`;
+  const q = (f) => tr.querySelector(`[data-f=${f}]`);
+  const upd = () => {
+    r.title = q('title').value; r.keywords = q('keywords').value; r.adobeCategory = q('adobeCategory').value;
+    r.ssCategories = [q('ss1').value, q('ss2').value].filter(Boolean).join(', '); r.illustration = q('illustration').value;
+    mCounters(tr, r); mRefreshNames();
+  };
+  tr.querySelectorAll('[data-f]').forEach((el) => el.addEventListener('input', upd));
+  mCounters(tr, r); mRefreshNames();
+}
+function mCounters(tr, r) {
+  const n = r.title.length, t = tr.querySelector('[data-c=title]');
+  t.textContent = `${n} karakter (ideal ≤70, maks 200)`; t.className = 'cnt' + (n > 200 ? ' b' : n > 70 ? ' w' : '');
+  const k = r.keywords.split(',').map((x) => x.trim()).filter(Boolean).length, c = tr.querySelector('[data-c=kw]');
+  const hard = $('mMarket').value === 'adobe' ? 49 : 50;
+  c.textContent = `${k} keyword (brief: 25-35, maks ${hard})`; c.className = 'cnt' + (k > hard || k < 7 ? ' b' : (k < 25 || k > 35) ? ' w' : '');
+}
+$('mMarket').onchange = () => {
+  $('mRtable').dataset.market = $('mMarket').value;
+  document.querySelectorAll('#mRtable tbody tr[data-file]').forEach((tr) => { const r = M.rows.find((x) => x.file === tr.dataset.file); if (r && !r.error) mCounters(tr, r); });
+};
+
+async function mExport(copy) {
+  const m = $('mMsg'); m.hidden = true;
+  try {
+    const d = await mApi('/api/meta/export', {market: $('mMarket').value, rows: mGood(), copy});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([d.csv], {type: 'text/csv;charset=utf-8'})); a.download = d.csvName; a.click();
+    m.className = 'mnote ok'; m.hidden = false;
+    m.textContent = d.folder ? `Selesai. ${d.names.length} file bernama sama dengan kolom Filename disalin ke:\n${d.folder}\n(CSV juga ada di folder itu.)`
+      : `CSV diunduh (${d.names.length} baris). Ganti nama file asli sesuai kolom Filename, atau pakai tombol Ekspor agar disalin otomatis dengan nama itu.`;
+  } catch (e) { m.className = 'mnote'; m.hidden = false; m.textContent = e.message; }
+}
+$('mDl').onclick = () => mExport(false);
+$('mExp').onclick = () => mExport(true);
+
+// ===== Edit: panel parameter + pratinjau langsung =====
+// Nilai di bagian atas Scene.jsx (teks, warna, angka, true/false) dibaca dari kode di tab Kode dan dijadikan kontrol.
+// Mengubah kontrol menulis ulang kode itu langsung, jadi Lihat frame dan Render memakai hasil editan.
+const E = {base: null, status: null, timer: null, building: false, again: false, helloP: null, helloR: null, items: [], rendered: false};
+const E_STOP = /HELPERS|CAMERA RIG|STATES|LAYERS|SCENE|PRIMITIVES|TRACK/i;
+const E_KEEP = /COPY|CONFIG|TEXT|TOGGLE|SETTING|COLOR|PALETTE/i;
+const E_COLOR = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+const E_NUM = /^-?\d+(?:\.\d+)?$/;
+const E_TIME_NAME = /(^|_)(T\d?|TIME|SEC|DUR|DELAY|HOLD|LAG|GAP|ROLL|FALL|RISE|SWEEP|START|END)($|_|\d)|^(Z0|ZG)$/i;
+const E_ADV = /(_K|_W)$|^FONT/i;
+
+// akhir ekspresi: indeks ';' pada kedalaman 0 (melewati string dan komentar)
+function eScan(code, i) {
+  let d = 0;
+  for (; i < code.length; i++) {
+    const c = code[i];
+    if (c === '/' && code[i + 1] === '/') { while (i < code.length && code[i] !== '\n') i++; continue; }
+    if (c === '/' && code[i + 1] === '*') { const j = code.indexOf('*/', i + 2); if (j < 0) return -1; i = j + 1; continue; }
+    if (c === "'" || c === '"' || c === '`') { for (i++; i < code.length && code[i] !== c; i++) if (code[i] === '\\') i++; continue; }
+    if ('([{'.includes(c)) d++;
+    else if (')]}'.includes(c)) { d--; if (d < 0) return -1; }
+    else if (c === ';' && d === 0) return i;
+  }
+  return -1;
+}
+// pecah isi objek pada koma kedalaman 0; kembalikan pasangan [mulai, akhir]
+function eSplit(code, a, b) {
+  const out = []; let d = 0, s = a;
+  for (let i = a; i < b; i++) {
+    const c = code[i];
+    if (c === '/' && code[i + 1] === '/') { while (i < b && code[i] !== '\n') i++; continue; }
+    if (c === "'" || c === '"' || c === '`') { for (i++; i < b && code[i] !== c; i++) if (code[i] === '\\') i++; continue; }
+    if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) d--;
+    else if (c === ',' && d === 0) { out.push([s, i]); s = i + 1; }
+  }
+  out.push([s, b]);
+  return out;
+}
+// kenali nilai literal; null kalau berupa ekspresi
+function eLit(raw) {
+  if (E_NUM.test(raw)) return {kind: 'num'};
+  if (raw === 'true' || raw === 'false') return {kind: 'bool'};
+  const m = raw.match(/^(['"])([^'"\\\n`$]*)\1$/);
+  if (m) return E_COLOR.test(m[2]) ? {kind: 'color', quote: m[1]} : {kind: 'str', quote: m[1]};
+  if (/^\[\s*-?\d+(?:\.\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?)*\s*\]$/.test(raw)) return {kind: 'arr'};
+  return null;
+}
+function eParse(code) {
+  const heads = [...code.matchAll(/^\/\/\s*=+\s*(.+?)\s*=+\s*$/gm)].map((m) => ({at: m.index, name: m[1]}));
+  const items = [];
+  for (const m of code.matchAll(/^const\s+([A-Za-z_$][\w$]*)\s*=\s*/gm)) {
+    const name = m[1], vs = m.index + m[0].length;
+    const sec = [...heads].reverse().find((h) => h.at < m.index);
+    if (sec && E_STOP.test(sec.name) && !E_KEEP.test(sec.name)) continue;
+    const ve = eScan(code, vs);
+    if (ve < 0) continue;
+    const trail = /^[ \t]*\/\/[ \t]*([^\n]*)/.exec(code.slice(ve + 1, ve + 400));
+    const hint = trail ? trail[1].trim() : '';
+    const raw = code.slice(vs, ve).trim();
+    const end = vs + code.slice(vs, ve).trimEnd().length;
+    const one = eLit(raw);
+    if (one) { items.push({id: name, name, ...one, raw, start: vs, end, hint}); continue; }
+    if (raw[0] === '{' && raw.endsWith('}') && !/^\{\s*\}$/.test(raw)) {
+      const parts = eSplit(code, vs + 1, end - 1);
+      if (parts.length > 14) continue;
+      for (const [ps, pe] of parts) {
+        const seg = code.slice(ps, pe);
+        const km = /^(?:\s|\/\/[^\n]*\n)*([A-Za-z_$][\w$]*)\s*:\s*/.exec(seg);
+        if (!km) continue;
+        const valStart = ps + km[0].length;
+        const val = code.slice(valStart, pe).trimEnd().replace(/\s*\/\/[^\n]*$/, '');
+        const lit = eLit(val);
+        if (lit) items.push({id: `${name}.${km[1]}`, name: `${name}.${km[1]}`, ...lit, raw: val, start: valStart, end: valStart + val.length, hint});
+      }
+    }
+  }
+  return items.filter((it) => !(it.kind === 'str' && (/FONT|FAMILY|PATH|URL|SRC/i.test(it.name) || it.raw.length > 90)));
+}
+const eGroup = (it) => {
+  if (E_ADV.test(it.name.split('.').pop()) || E_ADV.test(it.name)) return 'adv';
+  if (it.kind === 'str') return 'text';
+  if (it.kind === 'color') return 'color';
+  if (it.kind === 'bool') return 'bool';
+  const leaf = it.name.split('.').pop();
+  return E_TIME_NAME.test(leaf) || /\bseconds?\b|\bsec\b|\bin s\b/i.test(it.hint) ? 'time' : 'size';
+};
+const E_TITLES = {text: 'Teks', color: 'Warna', bool: 'Tampilkan atau sembunyikan', time: 'Waktu (detik)', size: 'Ukuran, posisi, dan lainnya', adv: 'Lanjutan (metrik font)'};
+const eNum = (v) => String(Math.round(v * 1000) / 1000);
+const eFromBase = (id) => (E.base && E.base.get(id)) || null;
+
+function eSet(id, raw) {
+  const code = $('code').value;
+  const it = eParse(code).find((x) => x.id === id);
+  if (!it || it.raw === raw) return;
+  E.self = true;
+  $('code').value = code.slice(0, it.start) + raw + code.slice(it.end);
+  $('code').dispatchEvent(new Event('input'));
+  E.self = false;
+  eMarkChanged();
+  eSchedule();
+}
+const eQuote = (text, q) => {
+  if (!text.includes(q)) return q + text + q;
+  const o = q === "'" ? '"' : "'";
+  return !text.includes(o) ? o + text + o : q + text.split(q).join('') + q;
+};
+function eMarkChanged() {
+  let n = 0;
+  document.querySelectorAll('#eList .er').forEach((row) => {
+    const chg = eFromBase(row.dataset.id) !== null && eFromBase(row.dataset.id).raw !== rawNow(row.dataset.id);
+    row.classList.toggle('chg', chg);
+    if (chg) n++;
+  });
+  $('eCount').textContent = n ? `${n} diubah` : '';
+}
+let eNowCache = null;
+const rawNow = (id) => { if (!eNowCache || eNowCache.code !== $('code').value) eNowCache = {code: $('code').value, map: new Map(eParse($('code').value).map((i) => [i.id, i.raw]))}; return eNowCache.map.get(id); };
+
+function eRow(it) {
+  const row = el('div', 'er'); row.dataset.id = it.id; row.dataset.q = (it.name + ' ' + it.hint).toLowerCase();
+  row.title = it.name + (it.hint ? '\n' + it.hint : '');
+  const nm = el('div', 'en', it.name.includes('.') ? it.name.split('.').pop() : it.name); row.appendChild(nm);
+  const c = el('div', 'ec'); row.appendChild(c);
+  const rs = el('button', 'rs', '↺'); rs.title = 'Kembalikan nilai asli'; rs.type = 'button'; row.appendChild(rs);
+  const base = eFromBase(it.id) || it;
+  const put = (raw) => eSet(it.id, raw);
+  let sync = () => {};
+  if (it.kind === 'num') {
+    const b = Number(base.raw), dec = (base.raw.split('.')[1] || '').length;
+    const step = dec ? Math.max(0.001, Math.pow(10, -dec)) : Math.abs(b) >= 200 ? 5 : 1;
+    const st = dec ? Math.min(step, 0.05) : step;
+    const r = Object.assign(document.createElement('input'), {type: 'range', min: b < 0 ? b * 3 : 0, max: Math.abs(b) <= 1 ? 2 : Math.abs(b) * 3, step: st});
+    const n = Object.assign(document.createElement('input'), {type: 'number', step: st});
+    r.oninput = () => { n.value = r.value; put(eNum(Number(r.value))); };
+    n.oninput = () => { if (n.value === '' || !isFinite(Number(n.value))) return; r.value = n.value; put(eNum(Number(n.value))); };
+    c.append(r, n);
+    sync = (raw) => { r.value = raw; n.value = raw; };
+  } else if (it.kind === 'arr') {
+    const t = Object.assign(document.createElement('input'), {type: 'text', spellcheck: false});
+    t.oninput = () => { if (/^\s*-?\d+(?:\.\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?)*\s*$/.test(t.value)) put('[' + t.value.trim().split(/\s*,\s*/).join(', ') + ']'); };
+    c.append(t);
+    sync = (raw) => { t.value = raw.replace(/^\[\s*|\s*\]$/g, ''); };
+  } else if (it.kind === 'bool') {
+    const k = Object.assign(document.createElement('input'), {type: 'checkbox'});
+    k.onchange = () => put(k.checked ? 'true' : 'false');
+    c.append(k);
+    sync = (raw) => { k.checked = raw === 'true'; };
+  } else if (it.kind === 'color') {
+    const six = /^#[0-9a-f]{6}$/i.test(it.raw.slice(1, -1));
+    const upper = /[A-F]/.test(base.raw);
+    const q = it.quote;
+    const t = Object.assign(document.createElement('input'), {type: 'text', spellcheck: false, maxLength: 9});
+    const p = Object.assign(document.createElement('input'), {type: 'color'});
+    const fmt = (v) => q + (upper ? v.toUpperCase() : v.toLowerCase()) + q;
+    if (six) { p.oninput = () => { t.value = p.value; put(fmt(p.value)); }; c.append(p); }
+    t.oninput = () => { if (E_COLOR.test(t.value)) { if (/^#[0-9a-f]{6}$/i.test(t.value)) p.value = t.value.toLowerCase(); put(fmt(t.value)); } };
+    c.append(t);
+    sync = (raw) => { const v = raw.slice(1, -1); t.value = v; if (/^#[0-9a-f]{6}$/i.test(v)) p.value = v.toLowerCase(); };
+  } else {
+    const t = Object.assign(document.createElement('input'), {type: 'text', maxLength: 120});
+    t.oninput = () => put(eQuote(t.value, it.quote));
+    c.append(t);
+    sync = (raw) => { t.value = raw.slice(1, -1); };
+  }
+  sync(it.raw);
+  rs.onclick = () => { const b = eFromBase(it.id); if (b) { put(b.raw); sync(b.raw); } };
+  row.sync = sync;
+  return row;
+}
+
+function eRender() {
+  const code = $('code').value;
+  const items = eParse(code);
+  if (!E.base) E.base = new Map(items.map((i) => [i.id, {raw: i.raw}]));
+  E.items = items;
+  const list = $('eList'); list.textContent = '';
+  if (!items.length) {
+    list.appendChild(el('p', 'enote', 'Tidak ada nilai yang bisa diedit di kode ini. Kontrol dibuat dari baris "const NAMA = nilai;" di bagian COPY dan CONFIG scene.'));
+    $('eCount').textContent = '';
+    return;
+  }
+  const groups = {};
+  for (const it of items) (groups[eGroup(it)] ||= []).push(it);
+  for (const g of ['text', 'bool', 'color', 'time', 'size', 'adv']) {
+    if (!groups[g]) continue;
+    const box = document.createElement('details'); box.className = 'eg'; box.open = g !== 'adv';
+    box.appendChild(el('summary', '', E_TITLES[g]));
+    const inner = el('div', 'eg-b'); box.appendChild(inner);
+    groups[g].forEach((it) => inner.appendChild(eRow(it)));
+    list.appendChild(box);
+  }
+  eMarkChanged();
+  applyFilter();
+}
+const applyFilter = () => {
+  const q = $('eFilter').value.trim().toLowerCase();
+  document.querySelectorAll('#eList .er').forEach((r) => { r.hidden = !!q && !r.dataset.q.includes(q); });
+  document.querySelectorAll('#eList details.eg').forEach((d) => { if (q) d.open = true; d.hidden = !!q && !d.querySelector('.er:not([hidden])'); });
+};
+$('eFilter').oninput = applyFilter;
+$('eReset').onclick = () => {
+  if (!E.base) return;
+  let code = $('code').value;
+  for (const it of eParse(code).sort((a, b) => b.start - a.start)) {
+    const b = E.base.get(it.id);
+    if (b && b.raw !== it.raw) code = code.slice(0, it.start) + b.raw + code.slice(it.end);
+  }
+  E.self = true; $('code').value = code; $('code').dispatchEvent(new Event('input')); E.self = false;
+  eRender(); eSchedule();
+};
+$('code').addEventListener('input', () => {
+  if (E.self) return;
+  E.base = null; // kode diganti dari luar (tempel, buka file): nilai asli dihitung ulang
+  if (!$('ed').hidden) { eRender(); eSchedule(); }
+});
+
+// ----- pratinjau langsung -----
+const lMsg = (t, bad) => { $('lMsg').textContent = t || ''; $('lMsg').className = 'lmsg' + (bad ? ' bad' : ''); };
+const eNote = (html, bad) => { $('eStatus').innerHTML = html ? `<p class="enote${bad ? ' bad' : ''}">${html}</p>` : ''; };
+const liveVisible = () => !$('ed').hidden;
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data) return;
+  if (e.data.type === 'ms-hello' && E.helloR) E.helloR();
+  if (e.data.type === 'ms-ready') lMsg('Pratinjau berjalan di browser. Hasil render akhir memakai kode yang sama.');
+  if (e.data.type === 'ms-error') lMsg(e.data.message, true);
+});
+function eSchedule() {
+  clearTimeout(E.timer);
+  if (!liveVisible()) return;
+  E.timer = setTimeout(() => eBuild(true), 350);
+}
+async function eBuild(keep) {
+  if (E.building) { E.again = true; return; }
+  E.building = true;
+  try {
+    if (!E.status) E.status = await (await fetch('/api/editor/status')).json();
+    if (!E.status.ready) {
+      const miss = E.status.missing.join(', ');
+      eNote(`<b>Pratinjau langsung belum bisa dipakai.</b> Paket ${miss} belum terpasang. Hentikan app, jalankan perintah ini di folder proyek, lalu jalankan app lagi:<code>${E.status.hint}</code>`, true);
+      lMsg('Pratinjau langsung butuh @remotion/player (lihat petunjuk di panel kanan).', true);
+      E.status = null;
+      return;
+    }
+    eNote('');
+    const s = settings();
+    lMsg('Membangun pratinjau...');
+    const d = await post('/api/editor/build', {code: $('code').value, fps: s.fps, durationSec: s.durationSec, ratio: s.ratio, transparent: s.transparent});
+    const f = $('live');
+    if (!f.getAttribute('src')) { E.helloP = new Promise((r) => { E.helloR = r; }); f.src = '/editor/frame.html'; }
+    await E.helloP;
+    f.contentWindow.postMessage({type: 'ms-load', url: d.url, cfg: d.cfg, keep: !!keep}, location.origin);
+  } catch (err) {
+    lMsg(err.message, true);
+  } finally {
+    E.building = false;
+    if (E.again) { E.again = false; eBuild(true); }
+  }
+}
+$('eReload').onclick = () => eBuild(false);
+
+// ----- ruang kerja: buka, tutup, ukuran layar, tombol atas -----
+const ED_DIM = {landscape: [1920, 1080], portrait: [1080, 1920]};
+function edFit() {
+  const st = $('edStage'), d = ED_DIM[$('ratio').value] || ED_DIM.landscape;
+  const w = st.clientWidth - 44, h = st.clientHeight - 44;
+  if (w <= 0 || h <= 0) return;
+  const k = Math.min(w / d[0], h / d[1]);
+  $('edArt').style.width = Math.floor(d[0] * k) + 'px';
+  $('edArt').style.height = Math.floor(d[1] * k) + 'px';
+  $('edInfo').textContent = `${d[0]}×${d[1]} · ${$('fps').value} fps · ${$('dur').value} detik`;
+}
+function edSync() {
+  $('edRatio').value = $('ratio').value; $('edFps').value = $('fps').value; $('edDur').value = $('dur').value;
+  edFit();
+}
+function openEditor() {
+  document.body.classList.add('editing'); $('ed').hidden = false;
+  edSync(); eRender(); eBuild(false);
+  E.mirror = setInterval(edMirror, 400); edMirror();
+}
+function closeEditor() {
+  clearInterval(E.mirror); clearTimeout(E.timer);
+  $('ed').hidden = true; document.body.classList.remove('editing');
+}
+// tombol Render dan status render ikut mengikuti tombol Render di tampilan utama
+function edMirror() {
+  const r = $('render');
+  $('edRender').disabled = r.disabled; $('edRender').textContent = r.textContent;
+  const running = $('bar').classList.contains('run');
+  $('edPg').hidden = !running; $('edFill').style.width = $('fill').style.width || '0';
+  const s = $('status');
+  $('edMsg').textContent = s.textContent; $('edMsg').className = 'msg' + (s.className ? ' err' : ''); $('edMsg').title = s.textContent;
+  $('edDl').hidden = $('dl').hidden || running; if (!$('dl').hidden) $('edDl').href = $('dl').href;
+}
+$('edBack').onclick = closeEditor;
+$('edRender').onclick = () => $('render').click();
+$('edRatio').onchange = () => { $('ratio').value = $('edRatio').value; $('ratio').dispatchEvent(new Event('change')); edFit(); };
+$('edFps').onchange = () => { $('fps').value = $('edFps').value; $('fps').dispatchEvent(new Event('change')); edFit(); };
+$('edDur').onchange = () => { if (+$('edDur').value > 0) { $('dur').value = $('edDur').value; $('dur').dispatchEvent(new Event('input')); $('dur').dispatchEvent(new Event('change')); edFit(); } };
+new ResizeObserver(edFit).observe($('edStage'));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('ed').hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) closeEditor(); });
+['ratio', 'fps', 'dur', 'bg'].forEach((id) => $(id).addEventListener('change', () => { if (liveVisible()) eBuild(true); }));
+// ===== Pemeriksa kode: tunjuk baris yang salah, perbaiki otomatis, dan laporan singkat untuk AI =====
+const CK = {prev: null, timer: null, applied: ''};
+const ckExcerpt = (n) => (($('code').value.split('\n')[n - 1] || '').trim().slice(0, 110));
+function ckJump(line) {
+  const ta = $('code'), lines = ta.value.split('\n');
+  const start = lines.slice(0, line - 1).join('\n').length + (line > 1 ? 1 : 0);
+  ta.focus(); ta.setSelectionRange(start, start + (lines[line - 1] || '').length);
+  ta.scrollTop = Math.max(0, (line - 4) * (parseFloat(getComputedStyle(ta).lineHeight) || 19));
+}
+function ckShow(r, keepApplied) {
+  if (!keepApplied) CK.applied = (r.applied || []).map((a) => '• ' + a).join('\n');
+  const errs = r.issues || [];
+  $('chkBox').hidden = false; $('chkBox').classList.toggle('ok', !errs.length);
+  $('chkTitle').textContent = errs.length ? `${errs.length} masalah ditemukan` : '✓ Tidak ada kesalahan kode';
+  $('chkApplied').hidden = !CK.applied;
+  $('chkApplied').textContent = CK.applied ? 'Diperbaiki otomatis:\n' + CK.applied + (/perkiraan/.test(CK.applied) ? '\nBaris bertanda "perkiraan" berupa tebakan: lihat dulu sebelum render, atau klik Urungkan.' : '') : '';
+  $('chkUndo').hidden = CK.prev === null;
+  $('chkFix').hidden = !errs.length; $('chkCopy').hidden = !errs.length;
+  $('chkList').innerHTML = errs.map((i) => `<div class="ck-i${i.fixable ? ' fx' : ''}" data-line="${i.line}"><span class="ck-l">${i.line ? 'Baris ' + i.line : 'Kode'}</span><span>${mEsc(i.message)}</span>${i.line ? `<code>${mEsc(ckExcerpt(i.line))}</code>` : ''}</div>`).join('');
+  $('chkList').querySelectorAll('.ck-i').forEach((d) => { d.onclick = () => +d.dataset.line && ckJump(+d.dataset.line); });
+  ckBadge(r);
+}
+function ckBadge(r) {
+  const n = (r.issues || []).length, b = $('chkBadge');
+  b.textContent = n ? `⚠ ${n} masalah` : '✓ Kode OK'; b.className = 'muted' + (n ? ' bad' : '');
+  b.title = n ? 'Klik untuk melihat dan memperbaiki' : 'Tidak ada kesalahan terdeteksi';
+}
+async function ckOpen(fix) {
+  try {
+    const before = $('code').value;
+    const r = await post('/api/check', {code: before, fix: !!fix});
+    if (fix && r.changed) { CK.prev = before; $('code').value = r.code; countLines(); $('code').dispatchEvent(new Event('input')); }
+    ckShow(r);
+    if (fix) say(r.changed ? (r.ok ? 'Kode diperbaiki otomatis. Periksa daftar perubahan lalu Lihat frame.' : 'Sebagian kesalahan diperbaiki. Sisanya perlu diperbaiki manual atau lewat AI.') : 'Tidak ada yang bisa diperbaiki otomatis. Pakai "Salin laporan untuk AI".', fix && !r.changed);
+  } catch (e) { say(e.message, true); }
+}
+$('chk').onclick = () => ckOpen(false);
+$('chkBadge').onclick = () => ckOpen(false);
+$('chkFix').onclick = () => ckOpen(true);
+$('chkX').onclick = () => { $('chkBox').hidden = true; };
+$('chkUndo').onclick = () => {
+  if (CK.prev === null) return;
+  $('code').value = CK.prev; CK.prev = null; CK.applied = ''; countLines(); $('code').dispatchEvent(new Event('input')); ckOpen(false);
+};
+$('chkCopy').onclick = async () => {
+  const r = await post('/api/check', {code: $('code').value}), lines = $('code').value.split('\n');
+  const errs = (r.issues || []).slice(0, 3);
+  const ranges = [];
+  for (const i of errs) { if (!i.line) continue; const a = Math.max(1, i.line - 4), b = Math.min(lines.length, i.line + 4); const last = ranges[ranges.length - 1]; if (last && a <= last[1] + 1) last[1] = Math.max(last[1], b); else ranges.push([a, b]); }
+  const ctx = ranges.map(([a, b]) => lines.slice(a - 1, b).map((l, k) => `${a + k}| ${l}`).join('\n')).join('\n...\n');
+  const text = 'Scene.jsx punya kesalahan. Balas HANYA dengan tambalan, tanpa penjelasan dan tanpa menulis ulang seluruh kode. Format:\nLINE <awal>-<akhir>\n<kode pengganti untuk baris itu>\n(boleh beberapa blok; "LINE 12" untuk satu baris; kosongkan kode untuk menghapus baris)\n\nMasalah:\n'
+    + errs.map((i) => `- ${i.line ? 'Baris ' + i.line + ': ' : ''}${i.message}`).join('\n') + (ctx ? '\n\nKode:\n' + ctx : '');
+  try { await navigator.clipboard.writeText(text); say('Laporan disalin. Tempel ke AI, lalu tempel balasannya di "Tempel tambalan dari AI".'); }
+  catch { $('chkPatch').value = text; $('chkPatch').closest('details').open = true; say('Laporan ada di kotak tambalan. Salin dari sana.'); }
+};
+$('chkApply').onclick = async () => {
+  const raw = $('chkPatch').value.replace(/^\s*```[\w-]*\s*$/gm, '');
+  const blocks = []; let cur = null;
+  for (const ln of raw.split('\n')) {
+    const m = ln.match(/^\s*LINE\s+(\d+)(?:\s*[-–]\s*(\d+))?\s*:?\s*$/i);
+    if (m) { cur = {a: +m[1], b: +(m[2] || m[1]), body: []}; blocks.push(cur); } else if (cur) cur.body.push(ln);
+  }
+  if (!blocks.length) return say('Format tambalan tidak dikenali. Gunakan "LINE 12-14" lalu kode penggantinya.', true);
+  const lines = $('code').value.split('\n');
+  blocks.sort((x, y) => y.a - x.a);
+  for (let k = 0; k < blocks.length; k++) {
+    const t = blocks[k];
+    if (t.a < 1 || t.b < t.a || t.b > lines.length || (k && t.b >= blocks[k - 1].a)) return say(`Tambalan LINE ${t.a}-${t.b} di luar kode atau saling tumpang tindih. Tidak ada yang diubah.`, true);
+  }
+  const prev = $('code').value;
+  for (const t of blocks) {
+    while (t.body.length && !t.body[t.body.length - 1].trim()) t.body.pop();
+    const body = t.body.every((l) => /^\d+\|\s?/.test(l) || !l.trim()) && t.body.length ? t.body.map((l) => l.replace(/^\d+\|\s?/, '')) : t.body;
+    lines.splice(t.a - 1, t.b - t.a + 1, ...body);
+  }
+  CK.prev = prev; CK.applied = `• Menerapkan ${blocks.length} tambalan dari AI.`;
+  $('code').value = lines.join('\n'); countLines(); $('code').dispatchEvent(new Event('input'));
+  $('chkPatch').value = '';
+  const r = await post('/api/check', {code: $('code').value});
+  ckShow(r, true); say(r.ok ? 'Tambalan diterapkan, kode bersih.' : 'Tambalan diterapkan, tetapi masih ada masalah.', !r.ok);
+};
+// pemeriksaan senyap setiap kali kode berubah (diketik, ditempel, dibuka dari file, atau diedit di tab Edit); hasilnya jadi lencana kecil
+CK.last = null;
+setInterval(async () => {
+  const code = $('code').value;
+  if (code === CK.last || document.hidden) return;
+  CK.last = code;
+  if (code.trim().length < 40) { $('chkBadge').textContent = ''; return; }
+  try { const r = await post('/api/check', {code}); if ($('code').value !== code) return; ckBadge(r); if (!$('chkBox').hidden) ckShow(r, true); }
+  catch { $('chkBadge').textContent = ''; }
+}, 1200);
+
+// ===== Gaya animasi (tab Kode): galeri contoh + salin modul/baris =====
+(() => {
+const STYLE_MODS = {"whiteboard": "# MODULE STYLE WHITEBOARD (style=whiteboard)\nAdds a visual style on top of the core rules. CLEAN, LOOP, ALPHA, GREENSCREEN, FONTS and content safety still win: drop any trick below that breaks the active mode. In LOOP, frame 0 and frame N show the COMPLETE scene (core rule): a draw-on style holds, then erases or retracts, then redraws and ends complete; drawing from an empty frame is for INTRO only. Line 1 header says style=whiteboard.\nLook: off-white board (#F8F6F0) with thick marker strokes (6-9 px, round caps and joins), 3-5 marker colors (#1F4E9E, #D9453A, #2E9E5B, #1C1C1C, one highlighter #FFD84D at 0.35 opacity, not in GREENSCREEN). No gradients, no shadows. Mostly outlines, then flat scribble hatching or a highlighter block for color.\nHand-drawn feel: build every path from points with a deterministic wobble (seeded sin/cos, +-2 px, never random per frame), slightly overshooting line ends.\nDraw-on: every stroke is an SVG path with pathLength=1, strokeDasharray 1, strokeDashoffset from 1 to 0 in its own window (interpolate with clamp, ease in-out, hidden before its window to avoid round-cap dots). Order like a hand working: outline, details, color, underline or arrow; start windows 0.3-0.6 s apart. An optional marker tip (circle about 10 px) rides the stroke head.\nLOOP: frame 0 and frame N show the COMPLETE drawing: hold 0-20%, an eraser band (board-colored rect rotated -8 degrees) sweeps across 20-32%, redraw 35-80% in the staggered windows, hold 80-100%.\nSubjects: explainer icons (bulb, gear, arrow, chart, house, cart, magnifier, checklist), flow arrows, underlines, symbols. No stick figures, no text unless I ask (then marker lettering from FONTS, no outline box).", "offset": "# MODULE STYLE OFFSET (style=offset)\nAdds a visual style on top of the core rules. CLEAN, LOOP, ALPHA, GREENSCREEN, FONTS and content safety still win: drop any trick below that breaks the active mode. In LOOP, frame 0 and frame N show the COMPLETE scene (core rule): a draw-on style holds, then erases or retracts, then redraws and ends complete; drawing from an empty frame is for INTRO only. Line 1 header says style=offset.\nLook: single-icon line animation with an offset color fill (misregistered print look). One hero icon, centered, 40-55% of the frame height, nothing else on the canvas. Outline: one uniform stroke (about 5% of the icon height), near-black #111, round caps and joins, open ends allowed. Fill: 1-2 flat saturated spot colors from PALETTE as separate shapes BEHIND the outline, each a simplified copy of the icon's inner shape, shifted 4-7% of the icon size toward bottom-right so it never aligns with the outline. No gradient, no shadow, no glow. Background: one flat color (white #FFFFFF unless I name another).\nDraw-on: every outline part is a path with pathLength=1, strokeDasharray 1, strokeDashoffset 1 to 0 in its own window (ease in-out, hidden before its window); order: main shape, details, then accents (rays, flame, antenna); the main curve may leave a small gap that closes last. The fill shapes pop in 0.15-0.3 s after their outline (scale 0.7 to 1 with a slight Easing.back overshoot) and then float independently: the offset breathes by +-1.5% of the icon size (sin, integer cycles).\nAccents are strokes of the same width that pulse by dash length or alternate; no extra decoration beyond the icon's own parts.\nLOOP: frame 0 and frame N show the COMPLETE icon: hold 0-20%, retract the strokes in reverse order and shrink the fills 20-32%, redraw 35-80%, hold 80-100%.\nSubjects: single concept icons (sun, rocket, bulb, heart, cloud, leaf, gear, house, cart, key, shield, magnifier).", "pixel": "# MODULE STYLE PIXEL (style=pixel)\nAdds a visual style on top of the core rules. CLEAN, LOOP, ALPHA, GREENSCREEN, FONTS and content safety still win: drop any trick below that breaks the active mode. In LOOP, frame 0 and frame N show the COMPLETE scene (core rule): a draw-on style holds, then erases or retracts, then redraws and ends complete; drawing from an empty frame is for INTRO only. Line 1 header says style=pixel.\nLook: true low-resolution pixel art. Render on a small grid (16:9: 192x108 or 160x90; 9:16: 108x192) and scale by an INTEGER factor so every pixel is a crisp square: one SVG with viewBox = the grid, <rect> per pixel run or per sprite row, shapeRendering=\"crispEdges\", every position Math.round-ed. No blur, gradients, shadows, opacity ramps or free rotation (use 90 degree steps or redraw the sprite).\nPalette: 8-16 hex colors in PALETTE, gradients by checker dithering, 1 px darker outline or selective outline on sprites.\nSprites are string arrays (one char per pixel, a char-to-color map) built once with useMemo; 2-3 parallax background layers scrolling by whole pixels with wrap-around (integer passes).\nAnimate \"on steps\": const STEP = Math.floor(frame / (fps / 10)) (8-12 steps per second) for 2-4 frame sprite cycles and whole-pixel movement; jumps and falls as stepped arcs.\nSubjects: characters, creatures, items, food, landscapes, skylines, tiles, icons. Text only if asked, with a bitmap/pixel font from FONTS.", "soft3d": "# MODULE STYLE SOFT3D (style=soft3d)\nAdds a visual style on top of the core rules. CLEAN, LOOP, ALPHA, GREENSCREEN, FONTS and content safety still win: drop any trick below that breaks the active mode. In LOOP, frame 0 and frame N show the COMPLETE scene (core rule): a draw-on style holds, then erases or retracts, then redraws and ends complete; drawing from an empty frame is for INTRO only. Line 1 header says style=soft3d.\nLook: soft clay / toy 3D. Needs MODULE 3D (THREE-3D mode); without it reply only \"Tempel MODUL 3D dulu.\" and stop.\nForms are rounded and chunky: spheres, capsules, rounded boxes (ExtrudeGeometry with bevelSegments 6+ or scaled spheres), no sharp edges, 4-6 simple objects, big readable silhouettes.\nMaterials: MeshStandardMaterial roughness 0.75-0.9, metalness 0, pastel palette of 4-6 hues in PALETTE (low saturation, high value) plus one accent; no chrome, no glossy plastic.\nLight: hemisphere fill + one warm key + one cool rim, RoomEnvironment at low intensity. Soft contact shadow under every object: a flat circle plane with a radial-gradient canvas texture, opacity 0.25, scaling with height. Background: smooth pastel gradient in a div behind a transparent canvas.\nMotion: slow and bouncy with overlap; squash and stretch on landings (y 0.88, x and z 1.08 for about 4 frames), eased float and tilt, never linear. Camera: slight three-quarter angle, fov 30-36, gentle drift (integer cycles in LOOP).", "flat": "# MODULE STYLE FLAT (style=flat)\nAdds a visual style on top of the core rules. CLEAN, LOOP, ALPHA, GREENSCREEN, FONTS and content safety still win: drop any trick below that breaks the active mode. In LOOP, frame 0 and frame N show the COMPLETE scene (core rule): a draw-on style holds, then erases or retracts, then redraws and ends complete; drawing from an empty frame is for INTRO only. Line 1 header says style=flat.\nLook: flat vector motion graphics. Shapes only: circles, rounded rects, triangles, arcs and simple icons built from them. 3 tones per object (base, a darker side shape, a lighter highlight shape), NO outlines, NO gradients except the background, no shadows except a flat darker offset shape. 4-6 colors in PALETTE with one accent. Clear grid composition with generous empty space. Hero icon subjects (rocket, bulb, shield): angular faceted polygons, each part = base shape + darker side facet + light highlight facet.\nMotion language: staggered entrances by scale or translate with overshoot (Easing.out(Easing.back(1.4))), arcs and orbits, shape morphing by interpolating radius or points, counters, bars and lines drawing, wipes by clip-path.\n3-6 moving groups: one hero motion, the rest supporting. Subjects: abstract, icons, charts, UI cards, product promos, reveals. No logos.", "paper": "# MODULE STYLE PAPER (style=paper)\nAdds a visual style on top of the core rules. CLEAN, LOOP, ALPHA, GREENSCREEN, FONTS and content safety still win: drop any trick below that breaks the active mode. In LOOP, frame 0 and frame N show the COMPLETE scene (core rule): a draw-on style holds, then erases or retracts, then redraws and ends complete; drawing from an empty frame is for INTRO only. Line 1 header says style=paper.\nLook: layered paper cut-out. 4-8 flat colored paper layers, back to front, each a path with gently wavy deterministic edges. Every layer casts a soft shadow on the one behind: a copy of its shape offset (0, 6 px) with fill rgba(0,0,0,0.18) plus a second copy offset (0, 14 px) at 0.08, no filter blur; add a 2 px lighter top edge so it reads as thick paper.\nPalette: 5-7 matte colors, analogous with one contrast; no gradients (a layer may stack two flat shades). Optional sparse tiny paper grain dots (not in ALPHA or GREENSCREEN). In GREENSCREEN drop the shadows.\nMotion: layers drift with parallax at different speeds (wrap-around, integer passes), hanging pieces swing (sin rotation +-2 degrees), elements pop up with small overshoot, paper sun or flowers pulse in scale.\nSubjects: landscapes, villages, forests, sea, night skies, greeting cards, kids' scenes.", "neonline": "# MODULE STYLE NEONLINE (style=neonline)\nAdds a visual style on top of the core rules. CLEAN, LOOP, ALPHA, GREENSCREEN, FONTS and content safety still win: drop any trick below that breaks the active mode. In LOOP, frame 0 and frame N show the COMPLETE scene (core rule): a draw-on style holds, then erases or retracts, then redraws and ends complete; drawing from an empty frame is for INTRO only. Line 1 header says style=neonline.\nLook: neon line art on a dark ground (#05060F to #0B0F2A). Outline-only shapes, no fills except tiny dots. Glow without filters: draw each line 3 times: wide (14 px, opacity 0.10), mid (7 px, 0.25), core (2.5 px, 1.0, near-white tint), round caps. 3-4 neon hues (#00E5FF, #FF2BD6, #7C4DFF, #B6FF3B), one dominant. Optional perspective grid floor: lines converge to a vanishing point, horizontals move toward the camera by exactly one spacing per loop, plus a horizon glow band.\nMotion: lines draw on (pathLength dash), pulses travel along paths, rings expand and fade, rare deterministic flicker (2-frame dip), slow rotation of wireframes. Keep cores crisp, never a blurry smudge. LOOP: complete at frame 0; hold, retract the lines, redraw, end complete.\nALPHA: glow only near the subject. GREENSCREEN: no glow, single flat core lines only.\nSubjects: night city outlines, signs without text, wireframe objects, music, tech, cyber, nightlife.", "iso": "# MODULE STYLE ISO (style=iso)\nAdds a visual style on top of the core rules. CLEAN, LOOP, ALPHA, GREENSCREEN, FONTS and content safety still win: drop any trick below that breaks the active mode. In LOOP, frame 0 and frame N show the COMPLETE scene (core rule): a draw-on style holds, then erases or retracts, then redraws and ends complete; drawing from an empty frame is for INTRO only. Line 1 header says style=iso.\nLook: isometric 2D illustration. All geometry goes through ONE projection helper: const iso = (x, y, z) => [cx + (x - y) * 0.866 * U, cy + (x + y) * 0.5 * U - z * U] with unit U about 60 px. Every block is three flat polygons (top lightest, left mid, right darkest, the same 3 tones per hue), no outlines, no gradients; the floor is a tiled diamond grid. Draw back to front sorted by x + y + z. Build from cubes, stairs, cylinders (ellipse top + body), platforms, simple buildings and trees; 5-7 colors max; 12-40 blocks so it stays readable.\nMotion: blocks slide along an axis in whole units with ease in-out, stack up and down in staggered waves, platforms turn in 90 degree steps, small items hover with a sin bob, conveyor and flowing-line effects.", "comic": "# MODULE STYLE COMIC (style=comic)\nAdds a visual style on top of the core rules. CLEAN, LOOP, ALPHA, GREENSCREEN, FONTS and content safety still win: drop any trick below that breaks the active mode. In LOOP, frame 0 and frame N show the COMPLETE scene (core rule): a draw-on style holds, then erases or retracts, then redraws and ends complete; drawing from an empty frame is for INTRO only. Line 1 header says style=comic.\nLook: comic / pop-art. Bold black outlines (5-7 px, round joins) on flat saturated fills, 4-6 colors plus black and paper white. Shading with halftone dots (SVG <pattern> of circles rotated 45 degrees, 12-18 px pitch, clipped to the shape) and hard-edged shadow shapes. A slightly misregistered color layer (fill shifted 4-6 px behind the outline) for the print look. Background: halftone field or radial speed lines.\nAction language: starbursts, speed lines, impact flashes, zoom punches. Animate \"on twos\": quantize to 12 fps (Math.floor(frame / (fps / 12))), hold poses, snap between key poses with 2-4 frame smears, screen shake by whole-pixel jitter, impact flash for 2 frames. Optional panel frames sliding in.\nNo lettering unless I ask (then a bold comic font from FONTS with outline); never add sound-effect words otherwise.", "blueprint": "# MODULE STYLE BLUEPRINT (style=blueprint)\nAdds a visual style on top of the core rules. CLEAN, LOOP, ALPHA, GREENSCREEN, FONTS and content safety still win: drop any trick below that breaks the active mode. In LOOP, frame 0 and frame N show the COMPLETE scene (core rule): a draw-on style holds, then erases or retracts, then redraws and ends complete; drawing from an empty frame is for INTRO only. Line 1 header says style=blueprint.\nLook: technical blueprint. Deep blue ground (#0B3A75 to #0A2E5C) with a fine grid (minor 40 px at opacity 0.10, major 200 px at 0.22) in white-cyan (#CFE8FF). All drawing in 2-3 px white-cyan lines, no fills except a faint 0.08 hatch. Dimension lines with arrow ticks, center lines (dash 18 6 3 6), circle and arc construction marks, a title-block frame without text.\nSubjects drawn in orthographic view: machines, gears, engines, houses, gadgets, rockets, bridges.\nMotion: construction animation: lines draw on (pathLength dash) in logical order (axes, outline, details, dimensions), gears turn by exact tooth multiples, a sweeping scan line, exploded-view parts moving out along axes and back. LOOP: frame 0 and frame N are complete: hold 0-20%, retract the lines in reverse order 20-35%, redraw 35-80%, hold 80-100%. No text unless I ask (then a monospace font from FONTS)."};
+// ---- pratinjau animasi: SVG + CSS murni, tiap gaya satu fungsi; "__" diganti id unik per salinan ----
+const T = 8;
+const KF = [];
+let kfN = 0;
+// gambar bertahap (persen siklus a..b), tahan, lalu hilang (mode 'erase') atau ditarik kembali (mode 'retract')
+const draw = (a, b, mode = 'erase') => {
+  const n = 'sgd' + (++kfN);
+  const end = mode === 'retract'
+    ? `${b}%,88%{stroke-dashoffset:0;opacity:1}98%{stroke-dashoffset:-1;opacity:1}98.5%,100%{stroke-dashoffset:-1;opacity:0}`
+    : `${b}%,96%{stroke-dashoffset:0;opacity:1}96.5%,100%{stroke-dashoffset:0;opacity:0}`;
+  KF.push(`@keyframes ${n}{0%,${a}%{stroke-dashoffset:1;opacity:0}${a + 0.01}%{stroke-dashoffset:1;opacity:1}${end}}`);
+  return `style="animation:${n} ${T}s infinite"`;
+};
+const P = (d, col, w, a, b, mode, extra = '') => `<path class="sg-d" pathLength="1" d="${d}" stroke="${col}" stroke-width="${w}" ${draw(a, b, mode)} ${extra}/>`;
+const R = (x, y, w, h, c, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${extra}/>`;
+const f1 = (n) => Math.round(n * 10) / 10;
+
+const PV = {};
+KF.push('@keyframes sgOfP{0%,18%{transform:scale(0)}26%{transform:scale(1.15)}30%,88%{transform:scale(1)}94%,100%{transform:scale(0)}}', '@keyframes sgOfF{from{transform:translate(0,0)}to{transform:translate(-3px,-2px)}}',
+  '@keyframes sgWbH{0%,14%{transform:scaleX(0)}30%,96%{transform:scaleX(1)}96.5%,100%{transform:scaleX(0)}}',
+  '@keyframes sgWbC{0%,84%{transform:scaleX(0)}96%{transform:scaleX(1)}96.5%,100%{transform:scaleX(0)}}',
+  '@keyframes sgWbE{0%,83.9%{transform:translateX(0);opacity:0}84%{transform:translateX(0);opacity:1}96%{transform:translateX(320px);opacity:1}96.1%,100%{transform:translateX(0);opacity:0}}',
+  '@keyframes sgSpin60{to{transform:rotate(60deg)}}', '@keyframes sgSpinM90{to{transform:rotate(-90deg)}}');
+
+PV.auto = () => {
+  const sc = [
+    `<defs><linearGradient id="ga__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd3a5"/><stop offset="1" stop-color="#fd6585"/></linearGradient></defs>
+     ${R(0, 0, 320, 180, 'url(#ga__)')}<circle cx="245" cy="62" r="22" fill="#fff2c4"/>
+     ${[[20, 90, 38], [64, 70, 46], [116, 100, 34], [158, 60, 52], [214, 86, 40], [262, 74, 44]].map(([x, y, w]) => R(x, y, w, 180 - y, '#3b2a55') + R(x + 7, y + 10, 6, 7, '#ffd36e') + R(x + w - 14, y + 10, 6, 7, '#ffd36e')).join('')}`,
+    `${R(0, 0, 320, 180, '#05060f')}${[...Array(9)].map((_, i) => `<path d="M160 90 L${i * 40 - 20} 180" stroke="#00e5ff" stroke-opacity=".6" stroke-width="1.5" fill="none"/>`).join('')}
+     ${[0, 1, 2, 3, 4].map((i) => `<path d="M0 ${96 + i * i * 4 + i * 6} H320" stroke="#7c4dff" stroke-opacity=".7" stroke-width="1.5"/>`).join('')}
+     <circle cx="160" cy="64" r="26" fill="none" stroke="#ff2bd6" stroke-opacity=".25" stroke-width="12"/><circle cx="160" cy="64" r="26" fill="none" stroke="#ff2bd6" stroke-width="3"/>`,
+    `<defs><radialGradient id="gb__" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#9fb8ff"/><stop offset="1" stop-color="#2d3a8c"/></radialGradient><linearGradient id="gc__" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9dcef"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#9aa0bf"/></linearGradient></defs>
+     ${R(0, 0, 320, 180, '#1b1f3a')}<ellipse cx="160" cy="140" rx="70" ry="10" fill="#000" fill-opacity=".35"/>${R(96, 112, 128, 28, 'url(#gc__)')}<ellipse cx="160" cy="112" rx="64" ry="9" fill="#eef0ff"/><circle cx="160" cy="76" r="36" fill="url(#gb__)"/>`,
+    `<defs><linearGradient id="gd__" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1c71"/><stop offset=".6" stop-color="#d76d77"/><stop offset="1" stop-color="#ffaf7b"/></linearGradient></defs>
+     ${R(0, 0, 320, 180, 'url(#gd__)')}${[[70, 60, 34, .35], [150, 110, 46, .25], [230, 56, 28, .4], [260, 120, 38, .22], [110, 30, 18, .45], [190, 40, 22, .3]].map(([x, y, r, o]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity="${o}"/>`).join('')}`,
+  ];
+  const lab = ['tempat / adegan → illustration', 'neon, grid, chart → neon3d', '3d, produk, podium → three3d', 'lainnya → abstract'];
+  return sc.map((s, i) => `<g style="animation:sgCf ${T}s infinite;animation-delay:${i * 2}s;opacity:0">${s}<rect x="58" y="146" width="204" height="22" rx="11" fill="#000" fill-opacity=".55"/><text x="160" y="161" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600" fill="#fff">${lab[i]}</text></g>`).join('');
+};
+
+PV.whiteboard = () => `
+  ${R(0, 0, 320, 180, '#F8F6F0')}<rect x="4" y="4" width="312" height="172" rx="6" fill="none" stroke="#dcd6c6" stroke-width="2"/>
+  <ellipse cx="135" cy="70" rx="31" ry="31" fill="#FFD84D" fill-opacity=".38" style="transform-origin:0% 50%;animation:sgWbH ${T}s linear infinite"/>
+  ${P('M121 96 C100 80 108 44 135 42 C162 44 170 80 149 96 L149 108 L121 108 Z', '#1F4E9E', 4.5, 4, 18)}
+  ${P('M123 118 H147', '#1C1C1C', 4.5, 18, 22)}${P('M127 128 H143', '#1C1C1C', 4.5, 22, 25)}
+  ${P('M135 22 V10', '#D9453A', 4.5, 25, 28)}${P('M92 40 L83 31', '#D9453A', 4.5, 28, 31)}${P('M178 40 L187 31', '#D9453A', 4.5, 31, 34)}${P('M78 72 H66', '#D9453A', 4.5, 34, 36)}${P('M192 72 H204', '#D9453A', 4.5, 36, 38)}
+  ${P('M214 62 V138 H306', '#1C1C1C', 4.5, 38, 46)}
+  ${P('M228 138 V116 H242 V138', '#2E9E5B', 4.5, 46, 50)}${P('M254 138 V98 H268 V138', '#2E9E5B', 4.5, 50, 54)}${P('M280 138 V78 H294 V138', '#2E9E5B', 4.5, 54, 58)}
+  ${P('M222 106 L252 84 L270 90 L298 58', '#D9453A', 5, 58, 70)}${P('M286 58 H298 V70', '#D9453A', 5, 70, 74)}
+  <rect x="0" y="0" width="320" height="180" fill="#F8F6F0" style="transform-origin:0% 50%;transform:scaleX(0);animation:sgWbC ${T}s linear infinite"/>
+  <g class="sg-nb" style="animation:sgWbE ${T}s linear infinite"><rect x="-26" y="-6" width="26" height="192" rx="5" fill="#d9d3c3"/><rect x="-26" y="-6" width="9" height="192" rx="3" fill="#2b6cb0"/></g>`;
+
+PV.offset = () => {
+  const K = '#111', cx = 160, cy = 90, r = 36;
+  const rays = [90, 30, 150, 210, 270, 330].map((deg, i) => {
+    const a = deg * Math.PI / 180, x1 = f1(cx + 56 * Math.cos(a)), y1 = f1(cy - 56 * Math.sin(a)), x2 = f1(cx + 76 * Math.cos(a)), y2 = f1(cy - 76 * Math.sin(a));
+    return P(`M${x1} ${y1} L${x2} ${y2}`, K, 6, 24 + i * 2.5, 32 + i * 2.5, 'retract');
+  }).join('');
+  return `${R(0, 0, 320, 180, '#FFFFFF')}
+    <g style="animation:sgOfP ${T}s infinite"><g style="animation:sgOfF 3s ease-in-out infinite alternate"><circle cx="${cx + 8}" cy="${cy + 8}" r="${r - 2}" fill="#FFBE2E"/></g></g>
+    ${P(`M${cx + r} ${cy + 6} A${r} ${r} 0 1 1 ${cx + r} ${cy - 6}`, K, 6, 4, 22, 'retract')}${rays}`;
+};
+
+PV.pixel = () => {
+  const U = 5, out = [];
+  const px = (x, y, w, h, c) => `<rect x="${x * U}" y="${y * U}" width="${w * U}" height="${h * U}" fill="${c}"/>`;
+  // langit: pita warna dengan batas dither (kotak-kotak)
+  const bands = [['#2B2D6E', 0, 7], ['#4B3D8F', 8, 13], ['#C65B9A', 14, 19], ['#FF9E7A', 20, 24], ['#FFC98A', 25, 28]];
+  bands.forEach(([c, a, b], i) => { out.push(px(0, a, 64, b - a + 1, c)); if (i) for (let x = 0; x < 64; x += 2) out.push(px(x + (a % 2), a - 1, 1, 1, c)); });
+  const disc = (cx, cy, r, c) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * 0.6) out.push(px(cx + x, cy + y, 1, 1, c)); };
+  disc(47, 19, 6, '#FFE27A');
+  [[6, 3], [20, 6], [33, 2], [55, 5], [12, 11], [28, 10]].forEach(([x, y], i) => out.push(`<g style="animation:sgBlinkA ${1 + (i % 3) * .5}s steps(1) infinite">${px(x, y, 1, 1, '#fff')}</g>`));
+  const cloud = (x, y) => px(x + 1, y, 5, 1, '#fff') + px(x, y + 1, 8, 1, '#fff') + px(x + 2, y - 1, 3, 1, '#fff');
+  out.push(`<g style="animation:sgScroll 16s steps(64) infinite">${cloud(8, 5)}${cloud(40, 9)}<g transform="translate(320 0)">${cloud(8, 5)}${cloud(40, 9)}</g></g>`);
+  const hills = (col, base, amp, ph, dur) => {
+    let s = '';
+    for (let x = 0; x < 64; x++) { const h = Math.round(amp + amp * 0.6 * Math.sin(2 * Math.PI * x / 32 + ph) + amp * 0.4 * Math.sin(2 * Math.PI * x / 16 + ph * 2)); s += px(x, base - h, 1, h, col); }
+    return `<g style="animation:sgScroll ${dur}s steps(64) infinite">${s}<g transform="translate(320 0)">${s}</g></g>`;
+  };
+  out.push(hills('#3A2F7A', 29, 5, 0, 18), hills('#241F55', 29, 3, 1.3, 9));
+  // tanah
+  out.push(px(0, 29, 64, 7, '#6B4A3A'), px(0, 29, 64, 2, '#4ECB71'));
+  let g = '';
+  for (let x = 0; x < 64; x += 8) g += px(x + 2, 31, 1, 1, '#2E9E5B') + px(x + 5, 33, 2, 1, '#523725') + px(x, 34, 1, 1, '#8A6450');
+  out.push(`<g style="animation:sgScroll 3s steps(64) infinite">${g}<g transform="translate(320 0)">${g}</g></g>`);
+  // sprite (robot kecil), dua bingkai kaki
+  const pal = {o: '#1a1a2e', b: '#FFD166', h: '#FFF1B8', r: '#FF7A8A', e: '#1a1a2e'};
+  const body = ['..oooooo..', '.obbbbbbo.', 'obhhbbbbbo', 'obhebbebbo', 'obbbbbbbbo', 'obbrrbrrbo', '.obbbbbbo.', '..oooooo..'];
+  const sp = (rows, x0, y0) => rows.map((r, j) => [...r].map((ch, i) => (ch === '.' ? '' : px(x0 + i, y0 + j, 1, 1, pal[ch]))).join('')).join('');
+  out.push(`<g style="animation:sgBob2 .5s steps(1) infinite;--x:0">${sp(body, 12, 20)}<g style="animation:sgBlinkA 1s steps(1) infinite">${sp(['..oo..oo..'], 12, 28)}</g><g style="animation:sgBlinkB 1s steps(1) infinite">${sp(['.oo....oo.'], 12, 28)}</g></g>`);
+  return `<g shape-rendering="crispEdges">${out.join('')}</g>`;
+};
+
+PV.soft3d = () => {
+  const obj = (cx, delay, body) => `<ellipse cx="${cx}" cy="140" rx="22" ry="5" fill="#7a5c8a" style="animation:sgShadow 2.4s infinite;animation-delay:${delay}s"/><g style="transform-origin:50% 100%;animation:sgBounce 2.4s infinite;animation-delay:${delay}s">${body}</g>`;
+  return `<defs>
+    <linearGradient id="bg__" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE3EC"/><stop offset="1" stop-color="#DDE6FF"/></linearGradient>
+    <radialGradient id="s1__" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFD0DE"/><stop offset=".55" stop-color="#FF9DB8"/><stop offset="1" stop-color="#E5688F"/></radialGradient>
+    <linearGradient id="s2__" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9F5E4"/><stop offset="1" stop-color="#6FD1AE"/></linearGradient>
+    <linearGradient id="s3__" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4D6FF"/><stop offset="1" stop-color="#A68BE8"/></linearGradient></defs>
+    ${R(0, 0, 320, 180, 'url(#bg__)')}<ellipse cx="160" cy="146" rx="136" ry="18" fill="#fff" fill-opacity=".55"/>
+    <circle cx="48" cy="40" r="9" fill="#fff" fill-opacity=".7" style="animation:sgFloat 4s ease-in-out infinite"/><circle cx="276" cy="34" r="6" fill="#fff" fill-opacity=".7" style="animation:sgFloat 3.2s ease-in-out infinite"/>
+    ${obj(90, 0, '<circle cx="90" cy="112" r="28" fill="url(#s1__)"/><ellipse cx="80" cy="100" rx="9" ry="6" fill="#fff" fill-opacity=".5" transform="rotate(-30 80 100)"/>')}
+    ${obj(160, .25, '<rect x="134" y="86" width="52" height="52" rx="16" fill="url(#s2__)"/><rect x="141" y="92" width="22" height="9" rx="4.5" fill="#fff" fill-opacity=".45"/>')}
+    ${obj(230, .5, '<rect x="212" y="78" width="36" height="60" rx="18" fill="url(#s3__)"/><rect x="219" y="86" width="9" height="20" rx="4.5" fill="#fff" fill-opacity=".45"/>')}`;
+};
+
+PV.flat = () => `
+  ${R(0, 0, 320, 180, '#1F2A44')}${R(0, 128, 320, 52, '#18223a')}
+  <g style="transform-origin:90px 92px;transform-box:view-box;animation:sgPulse 3s ease-in-out infinite"><circle cx="90" cy="92" r="34" fill="#FF6B6B"/><path d="M90 58 A34 34 0 0 1 90 126 Z" fill="#E25555"/><circle cx="78" cy="80" r="9" fill="#FF9A9A"/></g>
+  <g style="transform-origin:160px 92px;transform-box:view-box;animation:sgSpin 6s cubic-bezier(.6,0,.4,1) infinite"><rect x="136" y="68" width="48" height="48" rx="12" fill="#2EC4B6"/><path d="M160 68 H172 A12 12 0 0 1 184 80 V116 H160 Z" fill="#23A094"/><rect x="143" y="75" width="14" height="14" rx="5" fill="#7FE3D9"/></g>
+  <g style="transform-origin:90px 92px;transform-box:view-box;animation:sgSpin 8s linear infinite"><g transform="translate(90 40)"><path d="M0 -9 L10 8 H-10 Z" fill="#FFD166"/><path d="M0 -9 L10 8 H0 Z" fill="#E8B84C"/></g></g>
+  ${[0, 1, 2, 3].map((i) => `<rect x="${222 + i * 22}" y="${60}" width="14" height="${68}" rx="4" fill="${['#FF6B6B', '#FFD166', '#2EC4B6', '#9B8CFF'][i]}" style="transform-origin:50% 100%;animation:sgBar 3s ease-in-out infinite;animation-delay:${i * .35}s"/>`).join('')}
+  ${R(214, 130, 92, 3, '#3b4a6e')}`;
+
+PV.paper = () => {
+  const layer = (col, base, amp, k, ph, dur, op = 0.2) => {
+    let d = `M0 180 L0 ${f1(base)}`;
+    for (let x = 0; x <= 640; x += 8) d += ` L${x} ${f1(base + amp * Math.sin(2 * Math.PI * k * x / 320 + ph) + amp * .35 * Math.sin(2 * Math.PI * 2 * k * x / 320 + ph * 2))}`;
+    d += ' L640 180 Z';
+    return `<g style="animation:sgScroll ${dur}s linear infinite"><path d="${d}" fill="#000" fill-opacity="${op}" transform="translate(0 6)"/><path d="${d}" fill="#000" fill-opacity=".08" transform="translate(0 14)"/><path d="${d}" fill="${col}"/></g>`;
+  };
+  return `${R(0, 0, 320, 180, '#F7D9B0')}
+    <circle cx="232" cy="52" r="30" fill="#000" fill-opacity=".14" transform="translate(0 5)"/><circle cx="232" cy="52" r="30" fill="#FFF1C9"/><circle cx="232" cy="52" r="20" fill="#FFE59A"/>
+    ${layer('#F4B183', 104, 8, 1, 0, 24)}${layer('#E07A5F', 122, 9, 2, 1, 16)}${layer('#B5524F', 140, 8, 1, 2, 10)}${layer('#6D3B5C', 156, 6, 2, 3, 6.4)}
+    <g style="transform-origin:60px 0px;transform-box:view-box;animation:sgSway 3.6s ease-in-out infinite"><path d="M60 0 V34" stroke="#6D3B5C" stroke-width="2"/><path d="M60 34 l5 10 11 1.5 -8 8 2 11 -10 -5 -10 5 2 -11 -8 -8 11 -1.5z" fill="#FFD166" stroke="#000" stroke-opacity=".12"/></g>`;
+};
+
+PV.neonline = () => {
+  const neon = (d, col, a, b) => P(d, col, 12, a, b, 'retract', 'stroke-opacity=".10"') + P(d, col, 6, a, b, 'retract', 'stroke-opacity=".28"') + P(d, '#fff', 2.2, a, b, 'retract', '') + P(d, col, 3.2, a, b, 'retract', 'stroke-opacity=".9"');
+  const sunPath = 'M126 100 A34 34 0 0 1 194 100';
+  const lines = [...Array(13)].map((_, i) => `<path d="M160 100 L${160 + (i - 6) * 62} 180" stroke="#7C4DFF" stroke-opacity=".55" stroke-width="1.4"/>`).join('');
+  const hz = [...Array(6)].map((_, i) => `<path d="M0 100 H320" stroke="#00E5FF" stroke-width="1.6" style="animation:sgHz 3s cubic-bezier(.6,0,.9,.9) infinite;animation-delay:${-i * .5}s"/>`).join('');
+  return `<defs><linearGradient id="n1__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060F"/><stop offset="1" stop-color="#101544"/></linearGradient><clipPath id="nc__"><rect x="0" y="100" width="320" height="80"/></clipPath></defs>
+    ${R(0, 0, 320, 180, 'url(#n1__)')}<g clip-path="url(#nc__)">${lines}${hz}</g>
+    ${neon(sunPath, '#FF2BD6', 3, 22)}${neon('M0 100 L52 72 L84 88 L126 54 L160 96 L196 66 L238 90 L270 70 L320 100', '#00E5FF', 18, 40)}
+    ${neon('M70 100 H250', '#B6FF3B', 38, 48)}`;
+};
+
+PV.iso = () => {
+  const U = 27, cx = 160, cy = 40;
+  const I = (x, y, z) => `${f1(cx + (x - y) * .866 * U)},${f1(cy + (x + y) * .5 * U - z * U)}`;
+  const poly = (pts, c) => `<polygon points="${pts.map((p) => I(...p)).join(' ')}" fill="${c}"/>`;
+  const cube = (x, y, h, tones, delay) => `<g style="animation:sgLift 2.4s ease-in-out infinite;animation-delay:${delay}s">${poly([[x, y + 1, h], [x + 1, y + 1, h], [x + 1, y + 1, 0], [x, y + 1, 0]], tones[1])}${poly([[x + 1, y, h], [x + 1, y + 1, h], [x + 1, y + 1, 0], [x + 1, y, 0]], tones[2])}${poly([[x, y, h], [x + 1, y, h], [x + 1, y + 1, h], [x, y + 1, h]], tones[0])}</g>`;
+  const tones = {a: ['#7FB5FF', '#4B8CF0', '#2F68C4'], b: ['#FFC27A', '#F59A3D', '#C9741F'], c: ['#9BE3B5', '#4FC882', '#2F9D5F'], d: ['#FF9DB8', '#EE6C92', '#BC4A6E']};
+  const grid = [...Array(5)].map((_, i) => `<polyline points="${I(i, 0, 0)} ${I(i, 4, 0)}" fill="none" stroke="#C9D3F2" stroke-width="1"/><polyline points="${I(0, i, 0)} ${I(4, i, 0)}" fill="none" stroke="#C9D3F2" stroke-width="1"/>`).join('');
+  const floor = `<polygon points="${I(0, 0, 0)} ${I(4, 0, 0)} ${I(4, 4, 0)} ${I(0, 4, 0)}" fill="#DCE5FF"/>`;
+  const cubes = [[0, 0, 'b'], [2, 0, 'a'], [1, 1, 'c'], [0, 2, 'd'], [3, 1, 'd'], [2, 2, 'b'], [1, 3, 'a'], [3, 3, 'c']].sort((p, q) => p[0] + p[1] - q[0] - q[1]);
+  return `${R(0, 0, 320, 180, '#EEF2FF')}${floor}${grid}${cubes.map(([x, y, t]) => cube(x + .05, y + .05, .9, tones[t], (x + y) * .22)).join('')}`;
+};
+
+PV.comic = () => {
+  const star = (r1, r2, n, ox = 0, oy = 0) => [...Array(n * 2)].map((_, i) => { const a = Math.PI * i / n - Math.PI / 2, r = i % 2 ? r2 + (i % 4 === 1 ? 4 : -2) : r1; return `${f1(160 + ox + r * Math.cos(a))},${f1(90 + oy + r * Math.sin(a))}`; }).join(' ');
+  const rays = [...Array(28)].map((_, i) => { const a = Math.PI * 2 * i / 28, r1 = 84 + (i % 3) * 10, r2 = 170; return `<path d="M${f1(160 + r1 * Math.cos(a))} ${f1(90 + r1 * Math.sin(a))} L${f1(160 + r2 * Math.cos(a))} ${f1(90 + r2 * Math.sin(a))}" stroke="#E5A600" stroke-width="${i % 2 ? 2 : 3.5}"/>`; }).join('');
+  return `<defs><pattern id="h__" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4.5" cy="4.5" r="2.1" fill="#B3201A"/></pattern><clipPath id="hc__"><polygon points="${star(66, 40, 11)}"/></clipPath></defs>
+    ${R(0, 0, 320, 180, '#FFD93D')}<g class="sg-nb" style="transform-origin:160px 90px;animation:sgBoil .5s steps(1) infinite">${rays}</g>
+    <g class="sg-nb" style="transform-origin:160px 90px;animation:sgPop .5s steps(1) infinite">
+      <polygon points="${star(66, 40, 11, 6, 6)}" fill="#00B8D9"/>
+      <polygon points="${star(66, 40, 11)}" fill="#FF3B30" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+      <g clip-path="url(#hc__)"><rect x="140" y="80" width="60" height="60" fill="url(#h__)"/></g>
+      <polygon points="${star(36, 22, 9)}" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+    </g>`;
+};
+
+PV.blueprint = () => {
+  const gear = (n, ro, ri, ph = 0) => { let d = ''; const st = 2 * Math.PI / n; for (let i = 0; i < n; i++) { const a = i * st + ph, pts = [[-.34, ri], [-.2, ro], [.2, ro], [.34, ri]].map(([o, r]) => `${f1(r * Math.cos(a + o * st * 1.2))} ${f1(r * Math.sin(a + o * st * 1.2))}`); d += (i ? ' L' : 'M') + pts.join(' L'); } return d + ' Z'; };
+  const W = '#CFE8FF';
+  return `<defs><pattern id="g1__" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0 H0 V10" fill="none" stroke="${W}" stroke-opacity=".10" stroke-width=".8"/></pattern><pattern id="g2__" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0 H0 V50" fill="none" stroke="${W}" stroke-opacity=".22" stroke-width="1"/></pattern></defs>
+    ${R(0, 0, 320, 180, '#0B3A75')}${R(0, 0, 320, 180, 'url(#g1__)')}${R(0, 0, 320, 180, 'url(#g2__)')}
+    <g transform="translate(96 88)"><g class="sg-nb" style="transform-origin:0 0;animation:sgSpin60 2s linear infinite">${P(gear(12, 44, 36), W, 2.2, 3, 22, 'retract')}${P('M16 0 A16 16 0 1 1 -16 0 A16 16 0 1 1 16 0', W, 2.2, 14, 26, 'retract')}${[0, 1, 2, 3, 4, 5].map((i) => { const a = i * Math.PI / 3, x = f1(26 * Math.cos(a)), y = f1(26 * Math.sin(a)); return P(`M${f1(x + 4)} ${y} A4 4 0 1 1 ${f1(x - 4)} ${y} A4 4 0 1 1 ${f1(x + 4)} ${y}`, W, 1.6, 22, 30, 'retract'); }).join('')}</g>
+      <path d="M-56 0 H56 M0 -56 V56" stroke="${W}" stroke-opacity=".6" stroke-width="1" stroke-dasharray="14 4 3 4" fill="none"/></g>
+    <g transform="translate(168 88)"><g class="sg-nb" style="transform-origin:0 0;animation:sgSpinM90 2s linear infinite">${P(gear(8, 26, 19, .2), W, 2, 8, 26, 'retract')}</g></g>
+    ${P('M52 150 H140 M52 144 V156 M140 144 V156', W, 1.6, 30, 42, 'retract')}${P('M226 40 H300 V138 H226 Z', W, 2, 12, 30, 'retract')}${P('M247 70 A12 12 0 1 1 247 70.1 M279 108 A12 12 0 1 1 279 108.1', W, 2, 30, 40, 'retract')}${P('M226 154 H300', W, 1.6, 40, 48, 'retract')}`;
+};
+
+const STYLES = [
+  {id: 'auto', name: 'Otomatis', tag: 'Ikuti prompt awal', long: 'Master memilih gaya dari tema: tempat atau adegan menjadi illustration, neon / grid / chart menjadi neon3d, 3d / produk menjadi three3d, sisanya abstract.',
+   fit: ['Semua tema', 'Hasil paling beragam'], notes: ['Tidak perlu menempel modul apa pun', 'Pilih ini bila prompt ide sudah menentukan tampilan'], cmd: '<tema> | 10s | loop'},
+  {id: 'whiteboard', name: 'Papan tulis', tag: 'Spidol digambar bertahap', long: 'Garis spidol tebal digambar satu per satu di papan putih, lalu dihapus penghapus. Terasa seperti video penjelasan.',
+   fit: ['Ikon penjelasan', 'Panah dan alur', 'Grafik sederhana', 'Ide bisnis'], notes: ['Loop: papan kosong, digambar, ditahan, dihapus', 'Greenscreen: highlighter dimatikan', 'Tanpa teks kecuali diminta']},
+  {id: 'offset', name: 'Ikon garis + warna geser', tag: 'Kontur hitam, isi warna bergeser', long: 'Satu ikon besar: kontur hitam tipis digambar bertahap, lalu warna isi datar muncul sedikit bergeser dari garis. Gaya ikon bersih yang cocok dengan latar putih polos.',
+   fit: ['Ikon konsep tunggal', 'Matahari, roket, bohlam', 'Latar putih polos', 'Elemen untuk editing'], notes: ['Satu ikon di tengah, tanpa dekorasi tambahan', 'Isi warna sengaja tidak pas dengan garis (look cetak geser)', 'Loop: lengkap di frame 0, ditarik kembali lalu digambar ulang', 'Sudah minimalis, tidak perlu mode Bersih']},
+  {id: 'pixel', name: 'Pixel art', tag: 'Sprite 8-bit, gerak per langkah', long: 'Piksel persegi yang tajam pada grid kecil, palet terbatas, dan gerak per langkah seperti game retro.',
+   fit: ['Karakter', 'Lanskap', 'Item game', 'Kota mini'], notes: ['Gerak 8-12 langkah per detik agar khas retro', 'Tanpa blur, bayangan, atau gradien halus', 'Aman untuk alpha dan greenscreen']},
+  {id: 'soft3d', name: '3D lembut', tag: 'Clay pastel yang memantul', long: 'Bentuk bulat dan tebal seperti mainan clay, warna pastel, bayangan kontak lembut, gerak memantul dengan squash dan stretch.',
+   fit: ['Mainan', 'Produk generik', 'Ikon 3D', 'Latar kalem'], notes: ['Butuh MODUL 3D (three.js) di chat yang sama', 'Greenscreen: bayangan dimatikan', 'Hindari tema padat detail']},
+  {id: 'flat', name: 'Flat motion', tag: 'Geometri bersih, gerak berjenjang', long: 'Bentuk geometris datar dengan tiga nada per objek, tanpa outline, gerak masuk berurutan dengan sedikit overshoot.',
+   fit: ['Abstrak', 'Ikon', 'Kartu UI', 'Grafik'], notes: ['Cocok untuk loop dan alpha', 'Satu gerak utama, sisanya pendukung']},
+  {id: 'paper', name: 'Kertas berlapis', tag: 'Paper cut-out dengan parallax', long: 'Lapisan kertas bertumpuk yang saling menjatuhkan bayangan tipis, bergeser dengan kecepatan berbeda.',
+   fit: ['Lanskap', 'Desa', 'Langit malam', 'Kartu ucapan'], notes: ['Parallax tiap lapisan, loop mulus', 'Greenscreen: bayangan dibuang']},
+  {id: 'neonline', name: 'Neon line', tag: 'Garis neon di latar gelap', long: 'Garis tanpa isi dengan cahaya dari tiga lapis goresan, lantai grid perspektif, dan garis yang digambar bertahap.',
+   fit: ['Kota malam', 'Wireframe', 'Musik', 'Teknologi'], notes: ['Cahaya tanpa filter, tetap ringan di render', 'Alpha: cahaya hanya dekat objek', 'Greenscreen: garis inti saja, tanpa glow', 'Beda dengan neon3d: ini murni garis']},
+  {id: 'iso', name: 'Isometrik', tag: 'Blok 2D tiga sisi', long: 'Proyeksi isometrik tunggal: tiap blok tiga sisi datar (atas, kiri, kanan) yang bergeser rapi per satuan.',
+   fit: ['Kota mini', 'Gudang dan logistik', 'Blok bangunan', 'Infografik'], notes: ['Urutan gambar belakang ke depan', 'Gerak per satuan blok, ease in-out']},
+  {id: 'comic', name: 'Komik pop', tag: 'Kontur tebal dan halftone', long: 'Kontur hitam tebal, warna jenuh, bayangan titik halftone, dan gerak "on twos" 12 fps dengan garis kecepatan.',
+   fit: ['Aksi', 'Ledakan', 'Transisi', 'Pop art'], notes: ['Animasi patah-patah disengaja (12 fps)', 'Tanpa tulisan efek suara']},
+  {id: 'blueprint', name: 'Blueprint', tag: 'Gambar teknik biru', long: 'Latar biru dengan grid halus; garis putih kebiruan digambar bertahap seperti gambar teknik, roda gigi berputar kelipatan gigi.',
+   fit: ['Mesin', 'Roda gigi', 'Roket', 'Gadget'], notes: ['Garis digambar lalu ditarik kembali saat loop', 'Teks hanya bila diminta (font monospace)']},
+];
+const DEFAULT_CMD = '<tema> | %s | 10s | loop';
+const CLEAN_NOTE = 'Bersih: latar satu warna datar (putih bila dipilih), hanya subjek yang disebut. Tanpa garis kecepatan, kilau, partikel, glow, bayangan, atau objek tambahan.';
+
+(() => {
+  const box = $('styleBox'), grid = $('sgGrid');
+  const svg = {};
+  const build = (id, uid) => {
+    if (!svg[id]) svg[id] = `<svg class="sg-pv" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PV[id]()}</svg>`;
+    return svg[id].replaceAll('__', uid);
+  };
+  const kfTag = document.createElement('style');
+  let cur = 'auto', shown = 'auto', ready = false, clean = false;
+  try { const v = localStorage.getItem('ms-style'); if (STYLES.some((s) => s.id === v)) cur = shown = v; clean = localStorage.getItem('ms-clean') === '1'; } catch {}
+  const warm = (node) => { try { node.getAnimations({subtree: true}).forEach((a) => { a.currentTime = 2600 + (a.currentTime || 0); }); } catch {} };
+  const info = (id) => STYLES.find((s) => s.id === id);
+  const lineFor = (id) => (id === 'auto' ? 'style: otomatis' : `style: ${id}`) + (clean ? ', bersih, latar putih' : '');
+  const cmdFor = (id) => (id === 'auto' ? info('auto').cmd : DEFAULT_CMD.replace('%s', id)) + (clean ? ' | latar putih | bersih' : '');
+  const paintChip = () => { $('styleCur').textContent = info(cur).name + (clean ? ' + bersih' : ''); $('styleBtn').title = `Gaya animasi: ${info(cur).name}${clean ? ', mode bersih' : ''}. Klik untuk memilih dan melihat contoh.`; };
+
+  const init = () => {
+    if (ready) return; ready = true;
+    for (const s of STYLES) build(s.id, 'x'); // isi KF
+    kfTag.textContent = KF.join('\n'); document.head.appendChild(kfTag);
+    for (const s of STYLES) {
+      const c = el('div', 'sg-card'); c.dataset.id = s.id; c.setAttribute('role', 'radio'); c.tabIndex = 0;
+      c.innerHTML = `<div class="sg-th">${build(s.id, '-c-' + s.id)}</div><div class="sg-cn"><b></b><span></span></div><div class="sg-tick" aria-hidden="true">✓</div>`;
+      warm(c.querySelector('.sg-th'));
+      c.querySelector('b').textContent = s.name; c.querySelector('span').textContent = s.tag;
+      c.onclick = () => pick(s.id);
+      c.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(s.id); return; }
+        const dir = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
+        if (!dir) return;
+        e.preventDefault();
+        const i = STYLES.findIndex((x) => x.id === s.id), n = STYLES[(i + dir + STYLES.length) % STYLES.length];
+        grid.querySelector(`[data-id="${n.id}"]`).focus(); pick(n.id);
+      };
+      grid.appendChild(c);
+    }
+  };
+  const mark = () => {
+    for (const c of grid.children) { const on = c.dataset.id === cur; c.setAttribute('aria-checked', on ? 'true' : 'false'); c.tabIndex = on ? 0 : -1; }
+  };
+  const paintSide = () => {
+    const s = info(shown);
+    $('sgPrev').innerHTML = build(s.id, '-big'); warm($('sgPrev'));
+    $('sgName').textContent = s.name;
+    $('sgBadge').textContent = s.id === cur ? 'Dipakai' : '';
+    $('sgBadge').hidden = s.id !== cur; $('sgBadge').className = 'badge ok';
+    $('sgTag').textContent = s.long;
+    $('sgFit').replaceChildren(...s.fit.map((t) => el('i', '', t)));
+    const notes = s.notes.slice();
+    if (s.id !== 'auto') notes.push('Tempel modul ini ke chat master v16 (master penuh sudah memuatnya)');
+    $('sgNotes').replaceChildren(...notes.map((t) => el('li', '', t)));
+    $('sgCmd').textContent = cmdFor(s.id);
+    $('sgCopyMod').disabled = s.id === 'auto';
+    $('sgClean').checked = clean;
+    const m = /style=([\w-]+)/.exec(($('code').value.split('\n')[0] || ''));
+    $('sgDetect').textContent = m ? `Kode di editor: style=${m[1]}` : '';
+  };
+  function pick(id) {
+    cur = shown = id;
+    try { localStorage.setItem('ms-style', id); } catch {}
+    mark(); paintChip(); paintSide();
+  }
+  const open = () => { init(); box.hidden = false; shown = cur; mark(); paintSide(); const c = grid.querySelector(`[data-id="${cur}"]`); if (c) c.focus({preventScroll: true}); };
+  const close = () => { box.hidden = true; $('styleBtn').focus(); };
+  const copyText = async (text, ok) => {
+    try { await navigator.clipboard.writeText(text); say(ok); }
+    catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); say(ok); } catch { say('Gagal menyalin. Salin manual dari kotak.', true); } t.remove(); }
+  };
+  $('styleBtn').onclick = open;
+  $('sgX').onclick = $('sgDone').onclick = close;
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+  $('sgClean').onchange = () => { clean = $('sgClean').checked; try { localStorage.setItem('ms-clean', clean ? '1' : '0'); } catch {} paintChip(); paintSide(); };
+  $('sgCopyMod').onclick = () => { if (shown !== 'auto') copyText(STYLE_MODS[shown], `Modul gaya ${info(shown).name} disalin. Tempel ke chat master v16.`); };
+  $('sgCopyIdea').onclick = () => copyText(lineFor(shown), `Baris "${lineFor(shown)}" disalin. Tempel di perintah prompt ide.`);
+  $('sgCopyCmd').onclick = () => copyText(cmdFor(shown), 'Contoh command disalin. Ganti <tema> dengan temamu.');
+  paintChip();
+})();
+
+})();
+</script>
+<script>
+(() => {
+  const q = (id) => document.getElementById(id);
+  const tab = document.createElement('button');
+  Object.assign(tab, {className: 'tab', id: 'tFoto', type: 'button', textContent: 'Foto'});
+  tab.setAttribute('role', 'tab'); tab.setAttribute('aria-selected', 'false');
+  (q('tMeta') || q('tFont')).insertAdjacentElement('afterend', tab);
+
+  const pane = document.createElement('div');
+  pane.className = 'pane'; pane.id = 'pFoto'; pane.hidden = true;
+  pane.innerHTML = '<div style="display:flex;flex-direction:column;gap:12px;padding:14px;height:100%;box-sizing:border-box;min-height:460px">'
+    + '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">'
+    + '<label>Detik ke-<br><input id="fotoSec" type="number" min="0" step="0.5" value="1" style="width:80px"></label>'
+    + '<label>Jenis<br><select id="fotoType" style="width:auto"><option value="png">PNG</option><option value="jpg">JPG</option></select></label>'
+    + '<label>Ukuran<br><select id="fotoScale" style="width:auto"><option value="1">1x (2 MP)</option><option value="2" selected>2x (8 MP)</option><option value="3">3x (18 MP)</option></select></label>'
+    + '<button type="button" id="fotoBtn">Buat Foto</button><a id="fotoDl" hidden></a></div>'
+    + '<div id="fotoMsg">Rasio, durasi, dan latar mengikuti panel Output di kanan.</div>'
+    + '<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"><img id="fotoImg" alt="Hasil foto" hidden style="max-width:100%;max-height:62vh;object-fit:contain"></div></div>';
+  q('pCode').parentElement.appendChild(pane);
+
+  const others = ['pCode', 'pAi', 'pFont', 'pMeta'].map(q).filter(Boolean);
+  const tabs = [...tab.parentElement.querySelectorAll('.tab')];
+  tab.onclick = () => {
+    tabs.concat(tab).forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+    others.forEach((p) => { p.hidden = true; });
+    document.querySelector('main').classList.remove('wide');
+    pane.hidden = false;
+  };
+  // tab lain dibuka (lewat klik atau otomatis): sembunyikan tab Foto
+  const watch = new MutationObserver(() => {
+    if (others.some((p) => !p.hidden)) { pane.hidden = true; tab.setAttribute('aria-selected', 'false'); }
+  });
+  others.forEach((p) => watch.observe(p, {attributes: true, attributeFilter: ['hidden']}));
+
+  const send = async (url, body) => {
+    const r = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Gagal');
+    return d;
+  };
+  q('fotoBtn').onclick = async () => {
+    q('fotoBtn').disabled = true; q('fotoDl').hidden = true; q('fotoImg').hidden = true; q('fotoMsg').textContent = 'Membuat foto...';
+    try {
+      await send('/api/generate', {code: q('code').value, ratio: (q('ratio') || {}).value});
+      const d = await send('/api/still', {...settings(), type: q('fotoType').value, scale: +q('fotoScale').value, second: +q('fotoSec').value});
+      q('fotoImg').src = d.url; q('fotoImg').hidden = false;
+      q('fotoDl').href = d.url; q('fotoDl').download = d.name; q('fotoDl').textContent = 'Unduh ' + d.width + 'x' + d.height; q('fotoDl').hidden = false;
+      q('fotoMsg').textContent = 'Tersimpan di folder out.';
+    } catch (e) { q('fotoMsg').textContent = e.message; }
+    q('fotoBtn').disabled = false;
+  };
+})();
+</script>
+</body>
+</html>

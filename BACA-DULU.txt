@@ -1,0 +1,31 @@
+PATCH FONT KUSTOM - MOTION STUDIO
+
+ISI
+  server/index.mjs               (diubah: route /api/fonts, bundle lewat src/entry.js)
+  server/fonts.mjs               (baru: upload zip/ttf/otf, daftar, hapus)
+  public/index.html              (diubah: panel "Font kustom")
+  src/fonts.js                   (baru: memuat font sebelum frame dirender)
+  src/entry.js                   (baru: titik masuk bundle, memuat fonts.js lalu index.js)
+  MASTER_PROMPT_VIDEO_v9.txt     (master prompt dengan dukungan font)
+
+PASANG
+  1. Hentikan app (Ctrl+C di terminal). Backup server/index.mjs dan public/index.html kalau mau.
+  2. Ekstrak zip ini ke D:\Motion-studio dan setujui menimpa dua file yang diubah.
+  3. Jalankan app seperti biasa, lalu buka http://localhost:3000.
+
+PAKAI
+  1. Unduh font dari dafont. Pilih yang berlabel "100% Free", OFL, atau public domain untuk video yang dijual.
+  2. Di panel "Font kustom" klik "Tambah font" dan pilih file .zip dari dafont (atau .ttf/.otf).
+  3. Nama family = nama file tanpa ekstensi (akhiran "-Regular" dibuang). Ubah nama file kalau mau nama lain.
+     Bold dan Italic yang berupa file terpisah menjadi family terpisah.
+  4. Di kode scene tulis nama itu di fontFamily, tanpa import:
+       const FONT = "'Bebas Neue', 'Arial Black', Impact, sans-serif";
+     Tombol "Salin baris FONT" membuatkan barisnya.
+  5. Untuk AI di luar app: klik "Salin daftar font untuk master prompt" lalu tempel di akhir
+     MASTER_PROMPT_VIDEO_v9.txt atau di perintahmu. Setiap kali daftar font berubah, salin ulang.
+
+CATATAN
+  - Font dipakai untuk teks SVG/HTML. Tekstur kanvas di scene 3D tetap memakai font sistem.
+  - Preview bergerak lewat "npm run studio" belum memuat font. Kalau perlu, tambahkan baris
+      import './fonts.js';
+    di baris paling atas src/index.js.

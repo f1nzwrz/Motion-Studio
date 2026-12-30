@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Render outputs & temp directories
+out/
+.tmp/
+.preview-tmp/
+
+# Backups
+*.bak
+
+# Custom fonts (not included in repository; regenerate locally via app)
+public/fonts/
+src/generated/fonts.json
+
+# Local agent config
+GEMINI.md
